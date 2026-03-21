@@ -73,3 +73,61 @@ def generate_receipt(sale, owner_name: str, shop_name: str) -> BytesIO:
     c.save()
     buffer.seek(0)
     return buffer
+
+
+
+def generate_daily_report_pdf(
+    report,
+    shop_name: str,
+    owner_name: str
+) -> BytesIO:
+    buffer = BytesIO()
+
+    W = 80 * mm
+    base_height = 120 * mm
+    product_height = len(report.top_products) * 12 * mm
+    H = base_height + product_height
+
+    c = canvas.Canvas(buffer, pagesize=(W, H))
+
+    # ── Header ──
+    c.setFont("HindSiliguri", 14)
+    c.drawCentredString(W / 2, H - 20, shop_name)
+
+    c.setFont("HindSiliguri", 9)
+    c.drawCentredString(W / 2, H - 34, f"মালিক: {owner_name}")
+
+    c.line(5, H - 42, W - 5, H - 42)
+
+    # ── Title ──
+    c.setFont("HindSiliguri", 10)
+    c.drawCentredString(W / 2, H - 54, f"দৈনিক রিপোর্ট — {report.date}")
+
+    c.line(5, H - 62, W - 5, H - 62)
+
+    # ── Summary ──
+    c.setFont("HindSiliguri", 9)
+    c.drawString(5, H - 74, f"মোট লেনদেন: {report.total_sales} টি")
+    c.drawString(5, H - 86, f"মোট আয়:    \u09f3{report.total_revenue:.0f}")
+    c.drawString(5, H - 98, f"মোট লাভ:   \u09f3{report.total_profit:.0f}")
+
+    c.line(5, H - 106, W - 5, H - 106)
+
+    # ── Top Products ──
+    c.setFont("HindSiliguri", 9)
+    c.drawString(5, H - 118, "সেরা পণ্য:")
+
+    y = H - 130
+    for i, product in enumerate(report.top_products, 1):
+        c.drawString(10, y, f"{i}. {product}")
+        y -= 14
+
+    c.line(5, y - 4, W - 5, y - 4)
+
+    # ── Advice ──
+    c.setFont("HindSiliguri", 9)
+    c.drawCentredString(W / 2, y - 16, "AI বিশ্লেষণ শীঘ্রই আসছে \U0001f916")
+
+    c.save()
+    buffer.seek(0)
+    return buffer

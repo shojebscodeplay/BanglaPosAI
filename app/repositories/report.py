@@ -1,0 +1,38 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, func
+from datetime import date
+from app.models.sale import Sale, SaleItem
+from app.models.product import Product
+from sqlalchemy import func
+from sqlalchemy.orm import selectinload
+from app.schemas.report import DailyReportResponse
+async def get_all_sales_today(db: AsyncSession, user_id: int):
+    result = await db.execute(
+        select(Sale)
+        .options(
+        selectinload(Sale.items).selectinload(SaleItem.product))
+        .where(func.date(Sale.created_at) == date.today(),
+                   Sale.created_by == user_id))
+    return result.scalars().all()
+
+
+async def generate_daily_report(db: AsyncSession, user_id: int):
+    sales = await get_all_sales_today(db, user_id)
+    
+    total_revenue = 0.0
+    total_profit = 0.0
+    product_count = {}  # {product_name: quantity}
+    
+    for sale in sales:
+        for item in sale.items:
+            total_revenue += float(item.quantity * item.unit_price)
+            total_profit += float((item.product.selling_price - item.product.buying_price) * item.quantity)
+            name = item.product.name
+            product_count[name] = product_count.get(name, 0) + item.quantity
+    
+    return DailyReportResponse(
+    date=str(date.today()),
+    total_sales=len(sales),
+    total_revenue=total_revenue,
+    total_profit=total_profit,
+    top_products = sorted(product_count, key=product_count.get, reverse=True)[:3] )

@@ -4,6 +4,8 @@ from app.models import user
 from app.api.auth import router as auth_router
 from app.api.sales import router as sales_router
 from app.api.products import router as product_router
+from app.api.reports import router as report_router
+
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -28,6 +30,8 @@ async def startup():
 app.include_router(auth_router)
 app.include_router(product_router)
 app.include_router(sales_router)
+app.include_router(report_router)
+
 
 @app.get("/")
 async def root():
