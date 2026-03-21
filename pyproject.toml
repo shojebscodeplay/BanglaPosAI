@@ -1,0 +1,17 @@
+[project]
+name = "banglaposai"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.31.0",
+    "bcrypt>=5.0.0",
+    "fastapi>=0.135.1",
+    "jose>=1.0.0",
+    "passlib>=1.7.4",
+    "pydantic-settings>=2.13.1",
+    "reportlab>=4.4.10",
+    "sqlalchemy>=2.0.48",
+]
+

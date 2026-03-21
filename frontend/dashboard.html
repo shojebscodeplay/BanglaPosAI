@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BanglaPosAI — ড্যাশবোর্ড</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="app.js"></script>
+    <style>
+        * { box-sizing:border-box; }
+        body { font-family:'Hind Siliguri',sans-serif; background:#f5f7f5; color:#1a2e1a; min-height:100vh; }
+        .navbar { background:#0f4525; padding:.75rem 0; box-shadow:0 2px 12px rgba(0,0,0,.15); }
+        .navbar-brand { color:#fff !important; font-weight:700; font-size:1.1rem; display:flex; align-items:center; gap:.5rem; text-decoration:none; }
+        .brand-icon-sm { width:32px; height:32px; background:rgba(255,255,255,.15); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+        .nav-link { color:rgba(255,255,255,.8) !important; font-size:.9rem; padding:.5rem .75rem !important; border-radius:8px; transition:all .2s; }
+        .nav-link:hover,.nav-link.active { color:#fff !important; background:rgba(255,255,255,.12); }
+        .btn-logout { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.2); border-radius:8px; font-family:'Hind Siliguri',sans-serif; font-size:.85rem; padding:.4rem .9rem; cursor:pointer; }
+        .btn-logout:hover { background:rgba(255,255,255,.2); }
+        .page-content { padding:1.5rem 1rem; max-width:1100px; margin:0 auto; }
+        .welcome-bar { background:linear-gradient(135deg,#1a6b3c,#2d9e5f); border-radius:16px; padding:1.5rem 2rem; color:#fff; margin-bottom:1.5rem; }
+        .welcome-bar h2 { font-size:1.3rem; font-weight:700; margin-bottom:.25rem; }
+        .welcome-bar p { opacity:.85; font-size:.9rem; margin:0; }
+        .stat-card { background:#fff; border-radius:16px; border:1px solid #d4e4d4; padding:1.25rem; box-shadow:0 2px 12px rgba(0,0,0,.04); height:100%; }
+        .stat-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:.75rem; }
+        .stat-icon.green { background:#dcfce7; } .stat-icon.blue { background:#dbeafe; } .stat-icon.orange { background:#fef3c7; } .stat-icon.red { background:#fee2e2; }
+        .stat-value { font-size:1.6rem; font-weight:700; color:#1a2e1a; line-height:1; margin-bottom:.25rem; }
+        .stat-label { color:#6b7c6b; font-size:.85rem; }
+        .card { background:#fff; border-radius:16px; border:1px solid #d4e4d4; padding:1.5rem; box-shadow:0 2px 12px rgba(0,0,0,.04); }
+        .section-title { font-size:1rem; font-weight:600; color:#1a2e1a; margin-bottom:1rem; }
+        .quick-btn { background:#fff; border:1.5px solid #d4e4d4; border-radius:12px; padding:1rem; text-align:center; text-decoration:none; color:#1a2e1a; display:block; transition:all .2s; }
+        .quick-btn:hover { border-color:#1a6b3c; background:#f0fdf4; color:#1a6b3c; transform:translateY(-2px); }
+        .quick-btn .icon { font-size:1.8rem; display:block; margin-bottom:.4rem; }
+        .quick-btn span { font-size:.85rem; font-weight:500; }
+        .sale-row { display:flex; justify-content:space-between; align-items:center; padding:.75rem 0; border-bottom:1px solid #f0f7f0; }
+        .sale-row:last-child { border-bottom:none; }
+        .sale-row .amount { font-weight:600; color:#1a6b3c; }
+        .sale-row .time { font-size:.8rem; color:#6b7c6b; }
+        .empty-state { text-align:center; padding:2rem; color:#6b7c6b; }
+        .empty-state .icon { font-size:2.5rem; display:block; margin-bottom:.5rem; }
+        .btn-green { background:linear-gradient(135deg,#1a6b3c,#2d9e5f); color:#fff; border:none; border-radius:10px; padding:.6rem 1.25rem; font-family:'Hind Siliguri',sans-serif; font-size:.95rem; font-weight:600; transition:all .2s; cursor:pointer; text-decoration:none; display:inline-block; }
+        .btn-green:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(26,107,60,.3); color:#fff; }
+        .low-stock-item { display:flex; justify-content:space-between; align-items:center; padding:.6rem 0; border-bottom:1px solid #f0f7f0; }
+        .low-stock-item:last-child { border-bottom:none; }
+        .badge-red { background:#fef2f2; color:#991b1b; border-radius:6px; padding:.2rem .6rem; font-size:.8rem; font-weight:500; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid px-3">
+            <a class="navbar-brand" href="dashboard.html"><span class="brand-icon-sm">🛒</span> BanglaPosAI</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" href="dashboard.html">🏠 ড্যাশবোর্ড</a></li>
+                    <li class="nav-item"><a class="nav-link" href="products.html">📦 পণ্য</a></li>
+                    <li class="nav-item"><a class="nav-link" href="new-sale.html">🛒 বিক্রয়</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reports.html">📊 রিপোর্ট</a></li>
+                </ul>
+                <button class="btn-logout" onclick="logout()">🚪 লগআউট</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-content">
+        <div class="welcome-bar">
+            <h2>স্বাগতম, <span id="userName">লোড হচ্ছে...</span> 👋</h2>
+            <p id="shopName"></p>
+            <p id="todayDate"></p>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon green">💰</div><div class="stat-value" id="totalRevenue">৳০</div><div class="stat-label">মোট বিক্রয়</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon blue">🧾</div><div class="stat-value" id="totalSales">০</div><div class="stat-label">লেনদেন সংখ্যা</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon orange">📦</div><div class="stat-value" id="totalProducts">০</div><div class="stat-label">মোট পণ্য</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-icon red">⚠️</div><div class="stat-value" id="lowStockCount">০</div><div class="stat-label">কম স্টক</div></div></div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="section-title">⚡ দ্রুত কাজ</div>
+                    <div class="row g-2">
+                        <div class="col-6 col-md-3"><a href="new-sale.html" class="quick-btn"><span class="icon">🛒</span><span>নতুন বিক্রয়</span></a></div>
+                        <div class="col-6 col-md-3"><a href="products.html" class="quick-btn"><span class="icon">➕</span><span>পণ্য যোগ করুন</span></a></div>
+                        <div class="col-6 col-md-3"><a href="reports.html" class="quick-btn"><span class="icon">📊</span><span>রিপোর্ট দেখুন</span></a></div>
+                        <div class="col-6 col-md-3"><a href="products.html" class="quick-btn"><span class="icon">📦</span><span>স্টক আপডেট</span></a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-7">
+                <div class="card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="section-title mb-0">🧾 সাম্প্রতিক বিক্রয়</div>
+                        <a href="reports.html" class="btn-green" style="font-size:.8rem;padding:.4rem .8rem;">সব দেখুন</a>
+                    </div>
+                    <div id="recentSales"><div class="empty-state"><span class="icon">⏳</span>লোড হচ্ছে...</div></div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="section-title">⚠️ কম স্টকের পণ্য</div>
+                    <div id="lowStockList"><div class="empty-state"><span class="icon">⏳</span>লোড হচ্ছে...</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        requireAuth();
+        function formatDate(d) { return new Date(d).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}); }
+        function formatTime(d) { return new Date(d).toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'}); }
+        function formatMoney(n) { return '৳'+Number(n).toLocaleString(); }
+
+        async function loadDashboard() {
+            document.getElementById('todayDate').textContent = 'আজ '+new Date().toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+            try {
+                const res = await apiFetch('/api/auth/me');
+                const user = await res.json();
+                document.getElementById('userName').textContent = user.owner_name || user.phone;
+                document.getElementById('shopName').textContent = user.shop_name || '';
+            } catch(e) {}
+            try {
+                const res = await apiFetch('/api/products');
+                const products = await res.json();
+                document.getElementById('totalProducts').textContent = products.length;
+                const lowStock = products.filter(p => p.stock <= 5);
+                document.getElementById('lowStockCount').textContent = lowStock.length;
+                const lowStockEl = document.getElementById('lowStockList');
+                if (lowStock.length === 0) {
+                    lowStockEl.innerHTML = '<div class="empty-state"><span class="icon">✅</span>সব পণ্যের স্টক ঠিক আছে</div>';
+                } else {
+                    lowStockEl.innerHTML = lowStock.map(p=>`<div class="low-stock-item"><span>${p.name}</span><span class="badge-red">স্টক: ${p.stock}</span></div>`).join('');
+                }
+            } catch(e) {}
+            try {
+                const res = await apiFetch('/api/sales');
+                const sales = await res.json();
+                const totalRevenue = sales.reduce((s,x)=>s+Number(x.total_amount),0);
+                document.getElementById('totalRevenue').textContent = formatMoney(totalRevenue);
+                document.getElementById('totalSales').textContent = sales.length;
+                const recentEl = document.getElementById('recentSales');
+                if (sales.length === 0) {
+                    recentEl.innerHTML = '<div class="empty-state"><span class="icon">🧾</span>এখনো কোনো বিক্রয় নেই</div>';
+                } else {
+                    const recent = [...sales].reverse().slice(0,5);
+                    recentEl.innerHTML = recent.map(s=>`
+                        <div class="sale-row">
+                            <div><div style="font-weight:500;font-size:.9rem;">বিক্রয় #${s.id}</div><div class="time">${formatDate(s.created_at)} • ${formatTime(s.created_at)}</div></div>
+                            <div class="amount">${formatMoney(s.total_amount)}</div>
+                        </div>`).join('');
+                }
+            } catch(e) {}
+        }
+        loadDashboard();
+    </script>
+</body>
+</html>
