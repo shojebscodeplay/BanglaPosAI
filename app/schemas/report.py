@@ -8,3 +8,11 @@ class DailyReportResponse(BaseModel):
     total_revenue : float
     total_profit : int
     top_products : List[str]
+    
+class custom_periodReportResponse(BaseModel):
+    start_date: str
+    end_date: str
+    total_sales: int
+    total_revenue: float
+    total_profit: float
+    top_products: List[str]
