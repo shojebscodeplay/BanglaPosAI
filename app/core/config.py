@@ -11,6 +11,8 @@ class Settings(BaseSettings):
 
     # Subscription
     TRIAL_DAYS: int = 30
+    GROQ_API_KEY: str
+
 
     class Config:
         env_file = ".env"

@@ -8,6 +8,8 @@ class DailyReportResponse(BaseModel):
     total_revenue : float
     total_profit : int
     top_products : List[str]
+    ai_insight: str = ""
+
     
 class custom_periodReportResponse(BaseModel):
     start_date: str
@@ -16,3 +18,4 @@ class custom_periodReportResponse(BaseModel):
     total_revenue: float
     total_profit: float
     top_products: List[str]
+    ai_insight: str = ""
