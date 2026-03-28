@@ -5,6 +5,7 @@ from app.api.auth import router as auth_router
 from app.api.sales import router as sales_router
 from app.api.products import router as product_router
 from app.api.reports import router as report_router
+from fastapi.staticfiles import StaticFiles
 
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -31,6 +32,7 @@ app.include_router(auth_router)
 app.include_router(product_router)
 app.include_router(sales_router)
 app.include_router(report_router)
+app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
 
 
 @app.get("/")
