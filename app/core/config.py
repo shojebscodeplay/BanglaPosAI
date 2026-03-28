@@ -12,7 +12,9 @@ class Settings(BaseSettings):
     # Subscription
     TRIAL_DAYS: int = 30
     GROQ_API_KEY: str
-
+    @property
+    def async_database_url(self) -> str:
+        return self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://").replace("?pgbouncer=true", "")
 
     class Config:
         env_file = ".env"
