@@ -1,42 +1,70 @@
-// BanglaPosAI — Shared utilities
-const BASE_URL = 'http://localhost:8000';
+const API = 'http://localhost:8000';
 
-function getToken() { return localStorage.getItem('token'); }
+const getToken = () => localStorage.getItem('bpos_token');
+const setToken = t => localStorage.setItem('bpos_token', t);
+const removeToken = () => localStorage.removeItem('bpos_token');
 
+async function apiFetch(method, path, body = null) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = getToken();
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const res = await fetch(API + path, {
+    method, headers,
+    body: body ? JSON.stringify(body) : null
+  });
+  if (res.status === 401) { logout(); return null; }
+  if (res.status === 403) {
+    toast('আপনার সাবস্ক্রিপশন শেষ হয়েছে।', 'error'); return null;
+  }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'কিছু একটা সমস্যা হয়েছে।');
+  return data;
+}
+
+function toast(msg, type = 'success') {
+  let wrap = document.getElementById('toast-wrap');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.id = 'toast-wrap';
+    wrap.style.cssText = 'position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;';
+    document.body.appendChild(wrap);
+  }
+  const el = document.createElement('div');
+  el.className = `bpos-toast bpos-toast-${type}`;
+  el.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function openModal(id) { document.getElementById(id)?.classList.add('show'); }
+function closeModal(id) { document.getElementById(id)?.classList.remove('show'); }
+
+function logout() { removeToken(); window.location.href = 'login.html'; }
 function requireAuth() { if (!getToken()) window.location.href = 'login.html'; }
 
-function logout() { localStorage.removeItem('token'); window.location.href = 'login.html'; }
+function taka(n) { return '৳' + parseFloat(n || 0).toLocaleString('bn-BD'); }
 
-async function apiFetch(path, options = {}) {
-    const token = getToken();
-    const headers = {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        ...(options.headers || {})
-    };
-    const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
-    if (res.status === 401) { logout(); return; }
-    return res;
-}
-function renderFooter() {
-    const footer = document.createElement('footer');
-    footer.style.cssText = `
-        text-align: center;
-        padding: 1.5rem 1rem;
-        margin-top: 2rem;
-        border-top: 1px solid #d4e4d4;
-        color: #6b7c6b;
-        font-family: 'Hind Siliguri', sans-serif;
-        font-size: 0.82rem;
-    `;
-    footer.innerHTML = `
-        © ${new Date().getFullYear()} BanglaPosAI — Developed by 
-        <strong style="color:#1a6b3c;">Md Shojeb Hossain Shojol</strong><br>
-        <a href="mailto:shojeb.ruetete18@gmail.com" style="color:#1a6b3c; text-decoration:none;">
-            shojeb.ruetete18@gmail.com
-        </a>
-    `;
-    document.body.appendChild(footer);
+function timeAgo(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleString('bn-BD', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
-document.addEventListener('DOMContentLoaded', renderFooter);
+function setActiveNav(page) {
+  document.querySelectorAll('.nav-link[data-page]').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === page);
+  });
+}
+
+async function loadSidebarUser() {
+  try {
+    const u = await apiFetch('GET', '/api/auth/me');
+    if (!u) return;
+    const el = document.getElementById('sidebar-user');
+    if (el) el.innerHTML = `
+      <div class="sb-avatar">${u.owner_name?.charAt(0) || '?'}</div>
+      <div>
+        <div class="sb-uname">${u.owner_name}</div>
+        <div class="sb-shop">${u.shop_name}</div>
+      </div>`;
+  } catch(e) {}
+}

@@ -1,178 +1,183 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BanglaPosAI — রিপোর্ট</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="app.js"></script>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: 'Hind Siliguri', sans-serif; background: #f5f7f5; color: #1a2e1a; min-height: 100vh; }
-        .navbar { background: #0f4525; padding: 0.75rem 0; box-shadow: 0 2px 12px rgba(0,0,0,0.15); }
-        .navbar-brand { color: #fff !important; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
-        .brand-icon-sm { width: 32px; height: 32px; background: rgba(255,255,255,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
-        .nav-link { color: rgba(255,255,255,0.8) !important; font-size: 0.9rem; padding: 0.5rem 0.75rem !important; border-radius: 8px; transition: all 0.2s; }
-        .nav-link:hover, .nav-link.active { color: #fff !important; background: rgba(255,255,255,0.12); }
-        .btn-logout { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-family: 'Hind Siliguri', sans-serif; font-size: 0.85rem; padding: 0.4rem 0.9rem; }
-        .page-content { padding: 1.5rem 1rem; max-width: 1100px; margin: 0 auto; }
-        .page-header { margin-bottom: 1.5rem; }
-        .page-header h1 { font-size: 1.3rem; font-weight: 700; margin: 0; }
-        .card { background: #fff; border-radius: 16px; border: 1px solid #d4e4d4; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.04); margin-bottom: 1rem; }
-        .section-title { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: #1a2e1a; }
-        .summary-card { background: #fff; border-radius: 16px; border: 1px solid #d4e4d4; padding: 1.25rem; text-align: center; }
-        .summary-icon { font-size: 1.6rem; margin-bottom: 0.5rem; display: block; }
-        .summary-value { font-size: 1.5rem; font-weight: 700; color: #1a6b3c; }
-        .summary-label { font-size: 0.85rem; color: #6b7c6b; margin-top: 0.2rem; }
-        .sale-row { display: flex; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #f0f7f0; gap: 1rem; }
-        .sale-row:last-child { border-bottom: none; }
-        .sale-id { background: #f0fdf4; color: #166534; border-radius: 6px; padding: 0.2rem 0.6rem; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
-        .sale-amount { font-weight: 700; color: #1a6b3c; white-space: nowrap; margin-left: auto; }
-        .sale-time { font-size: 0.8rem; color: #6b7c6b; }
-        .sale-items-list { font-size: 0.82rem; color: #4a5e4a; }
-        .empty-state { text-align: center; padding: 2.5rem; color: #6b7c6b; }
-        .empty-state .icon { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
-        .coming-soon { text-align: center; padding: 3rem 2rem; }
-        .coming-soon .icon { font-size: 3rem; display: block; margin-bottom: 1rem; }
-        .coming-soon h3 { font-weight: 600; color: #1a2e1a; margin-bottom: 0.5rem; }
-        .coming-soon p { color: #6b7c6b; font-size: 0.9rem; }
-        .badge-ai { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; border-radius: 6px; padding: 0.2rem 0.6rem; font-size: 0.75rem; font-weight: 600; }
-        .tab-buttons { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-        .tab-btn { background: #fff; border: 1.5px solid #d4e4d4; border-radius: 10px; padding: 0.5rem 1rem; font-family: 'Hind Siliguri', sans-serif; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; color: #1a2e1a; }
-        .tab-btn.active { background: #1a6b3c; color: #fff; border-color: #1a6b3c; }
-        .tab-btn:hover:not(.active) { border-color: #1a6b3c; color: #1a6b3c; }
-    </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316a34a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='white'>$</text></svg>">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>রিপোর্ট — BanglaPosAI</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg">
-        <div class="container-fluid px-3">
-            <a class="navbar-brand" href="dashboard.html"><span class="brand-icon-sm">🛒</span> BanglaPosAI</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navMenu">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="dashboard.html">🏠 ড্যাশবোর্ড</a></li>
-                    <li class="nav-item"><a class="nav-link" href="products.html">📦 পণ্য</a></li>
-                    <li class="nav-item"><a class="nav-link" href="new-sale.html">🛒 বিক্রয়</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="reports.html">📊 রিপোর্ট</a></li>
-                </ul>
-                <button class="btn btn-logout" onclick="logout()">🚪 লগআউট</button>
-            </div>
-        </div>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">🛒</div>
+      <div class="sb-logo-text"><div class="t1">BanglaPosAI</div><div class="t2">স্মার্ট দোকান ব্যবস্থাপনা</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section-label">মেনু</div>
+      <a class="nav-link" href="dashboard.html" data-page="dashboard.html"><span class="ni">📊</span><span class="nb">ড্যাশবোর্ড</span></a>
+      <a class="nav-link" href="products.html"  data-page="products.html"><span class="ni">📦</span><span class="nb">পণ্য তালিকা</span></a>
+      <a class="nav-link" href="new-sale.html"  data-page="new-sale.html"><span class="ni">🛍️</span><span class="nb">নতুন বিক্রয়</span></a>
+      <a class="nav-link" href="sales.html"     data-page="sales.html"><span class="ni">📋</span><span class="nb">বিক্রয় ইতিহাস</span></a>
+      <a class="nav-link" href="reports.html"   data-page="reports.html"><span class="ni">📈</span><span class="nb">রিপোর্ট</span></a>
     </nav>
+    <div class="sb-footer">
+      <div class="sb-user" id="sidebar-user"><div class="sb-avatar">?</div><div><div class="sb-uname">লোড হচ্ছে...</div></div></div>
+      <button class="nav-link" onclick="logout()" style="color:rgba(255,100,100,.7);"><span class="ni">🚪</span><span class="nb">লগআউট</span></button>
+    </div>
+  </aside>
 
-    <div class="page-content">
-        <div class="page-header">
-            <h1>📊 বিক্রয় রিপোর্ট</h1>
-        </div>
-
-        <!-- Summary Stats -->
-        <div class="row g-3 mb-4" id="summaryStats">
-            <div class="col-6 col-md-3">
-                <div class="summary-card">
-                    <span class="summary-icon">💰</span>
-                    <div class="summary-value" id="statTotal">৳০</div>
-                    <div class="summary-label">মোট আয়</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="summary-card">
-                    <span class="summary-icon">🧾</span>
-                    <div class="summary-value" id="statCount">০</div>
-                    <div class="summary-label">মোট লেনদেন</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="summary-card">
-                    <span class="summary-icon">📦</span>
-                    <div class="summary-value" id="statItems">০</div>
-                    <div class="summary-label">মোট পণ্য বিক্রি</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="summary-card">
-                    <span class="summary-icon">📈</span>
-                    <div class="summary-value" id="statAvg">৳০</div>
-                    <div class="summary-label">গড় বিক্রয়</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Sales List -->
-        <div class="card">
-            <div class="section-title">🧾 সব বিক্রয়ের তালিকা</div>
-            <div id="salesList">
-                <div class="empty-state"><span class="icon">⏳</span>লোড হচ্ছে...</div>
-            </div>
-        </div>
-
-        <!-- AI Analysis - Coming Soon -->
-        <div class="card">
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <div class="section-title mb-0">🤖 AI বিশ্লেষণ</div>
-                <span class="badge-ai">শীঘ্রই আসছে</span>
-            </div>
-            <div class="coming-soon">
-                <span class="icon">🧠</span>
-                <h3>AI-powered বিশ্লেষণ</h3>
-                <p>আপনার বিক্রয়ের ট্রেন্ড, সেরা পণ্য, এবং ব্যবসার পরামর্শ AI দিয়ে বিশ্লেষণ করা হবে।<br>এই ফিচারটি近快 যোগ হবে।</p>
-            </div>
-        </div>
+  <div class="main-area">
+    <div class="topbar">
+      <span class="topbar-title">রিপোর্ট</span>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        requireAuth();
+    <div class="page-body">
 
-        function formatDateTime(d) {
-            return new Date(d).toLocaleString('bn-BD', {
-                day: 'numeric', month: 'short', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
-            });
-        }
+      <!-- Daily Report -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-head">
+          <span class="card-title">📅 আজকের রিপোর্ট</span>
+          <button class="btn btn-outline btn-sm" onclick="dlDaily()">📄 PDF ডাউনলোড</button>
+        </div>
+        <div class="card-body">
+          <div class="stats-row" style="margin-bottom:16px;" id="daily-stats">
+            <div class="stat-box">
+              <div class="stat-icon-wrap si-green">💰</div>
+              <div class="stat-val" id="d-rev">—</div>
+              <div class="stat-lbl">মোট আয়</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-icon-wrap si-blue">📈</div>
+              <div class="stat-val" id="d-profit">—</div>
+              <div class="stat-lbl">মোট লাভ</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-icon-wrap si-amber">🛍️</div>
+              <div class="stat-val" id="d-sales">—</div>
+              <div class="stat-lbl">মোট বিক্রয়</div>
+            </div>
+          </div>
 
-        async function loadReports() {
-            try {
-                const res = await apiFetch('/api/sales');
-                const sales = await res.json();
+          <div style="font-size:13px;font-weight:600;color:var(--gray-500);margin-bottom:8px;">⭐ সেরা পণ্য</div>
+          <div id="d-tops" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="text-muted text-sm">লোড হচ্ছে...</span>
+          </div>
+        </div>
+      </div>
 
-                const total = sales.reduce((s, x) => s + Number(x.total_amount), 0);
-                const totalItems = sales.reduce((s, x) => s + x.items.reduce((si, i) => si + i.quantity, 0), 0);
-                const avg = sales.length > 0 ? total / sales.length : 0;
+      <!-- Custom Report -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">📊 কাস্টম রিপোর্ট</span>
+        </div>
+        <div class="card-body">
+          <div class="report-date-row">
+            <div class="form-row">
+              <label class="form-lbl">শুরুর তারিখ</label>
+              <input class="form-inp" type="date" id="start">
+            </div>
+            <div class="form-row">
+              <label class="form-lbl">শেষের তারিখ</label>
+              <input class="form-inp" type="date" id="end">
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:auto;flex-shrink:0;" onclick="loadCustom()">রিপোর্ট দেখুন</button>
+            <button class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="dlCustom()">📄 PDF</button>
+          </div>
 
-                document.getElementById('statTotal').textContent = '৳' + total.toLocaleString();
-                document.getElementById('statCount').textContent = sales.length;
-                document.getElementById('statItems').textContent = totalItems;
-                document.getElementById('statAvg').textContent = '৳' + Math.round(avg).toLocaleString();
+          <div id="custom-result" style="display:none;">
+            <div class="divider"></div>
+            <div class="stats-row" style="margin-bottom:16px;">
+              <div class="stat-box">
+                <div class="stat-icon-wrap si-green">💰</div>
+                <div class="stat-val" id="c-rev">—</div>
+                <div class="stat-lbl">মোট আয়</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-icon-wrap si-blue">📈</div>
+                <div class="stat-val" id="c-profit">—</div>
+                <div class="stat-lbl">মোট লাভ</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-icon-wrap si-amber">🛍️</div>
+                <div class="stat-val" id="c-sales">—</div>
+                <div class="stat-lbl">মোট বিক্রয়</div>
+              </div>
+            </div>
+            <div style="font-size:13px;font-weight:600;color:var(--gray-500);margin-bottom:8px;">⭐ সেরা পণ্য</div>
+            <div id="c-tops" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+        </div>
+      </div>
 
-                const el = document.getElementById('salesList');
-                if (sales.length === 0) {
-                    el.innerHTML = '<div class="empty-state"><span class="icon">🧾</span>এখনো কোনো বিক্রয় নেই</div>';
-                    return;
-                }
+    </div>
+  </div>
+</div>
 
-                const sorted = [...sales].reverse();
-                el.innerHTML = sorted.map(s => `
-                    <div class="sale-row">
-                        <span class="sale-id">#${s.id}</span>
-                        <div style="flex:1;">
-                            <div class="sale-items-list">
-                                ${s.items.map(i => `${i.quantity} পিস (পণ্য #${i.product_id})`).join(', ')}
-                            </div>
-                            <div class="sale-time">${formatDateTime(s.created_at)}</div>
-                        </div>
-                        <div class="sale-amount">৳${Number(s.total_amount).toLocaleString()}</div>
-                    </div>
-                `).join('');
-            } catch (e) {
-                document.getElementById('salesList').innerHTML =
-                    '<div class="empty-state"><span class="icon">❌</span>রিপোর্ট লোড হয়নি</div>';
-            }
-        }
+<script src="app.js"></script>
+<script>
+requireAuth();
+setActiveNav('reports.html');
+loadSidebarUser();
 
-        loadReports();
-    </script>
+const today     = new Date().toISOString().split('T')[0];
+const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+document.getElementById('start').value = monthStart;
+document.getElementById('end').value   = today;
+
+async function loadDaily() {
+  const r = await apiFetch('GET', '/api/reports/daily');
+  if (!r) return;
+  document.getElementById('d-rev').textContent    = taka(r.total_revenue);
+  document.getElementById('d-profit').textContent = taka(r.total_profit);
+  document.getElementById('d-sales').textContent  = r.total_sales + ' টি';
+  document.getElementById('d-tops').innerHTML = r.top_products.length
+    ? r.top_products.map(p => `<span class="badge badge-green">${p}</span>`).join('')
+    : '<span class="text-muted text-sm">কোনো বিক্রয় নেই</span>';
+}
+
+async function loadCustom() {
+  const s = document.getElementById('start').value;
+  const e = document.getElementById('end').value;
+  if (!s || !e) { toast('তারিখ দিন', 'error'); return; }
+  const r = await apiFetch('GET', `/api/reports/custom_period?start_date=${s}&end_date=${e}`);
+  if (!r) return;
+  document.getElementById('custom-result').style.display = 'block';
+  document.getElementById('c-rev').textContent    = taka(r.total_revenue);
+  document.getElementById('c-profit').textContent = taka(r.total_profit);
+  document.getElementById('c-sales').textContent  = r.total_sales + ' টি';
+  document.getElementById('c-tops').innerHTML = r.top_products.length
+    ? r.top_products.map(p => `<span class="badge badge-green">${p}</span>`).join('')
+    : '<span class="text-muted text-sm">কোনো বিক্রয় নেই</span>';
+}
+
+async function dlPDF(url, filename) {
+  try {
+    const res = await fetch(API + url, { headers: { Authorization: `Bearer ${getToken()}` } });
+    if (!res.ok) { toast('PDF তৈরি করতে সমস্যা হয়েছে।', 'error'); return; }
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    toast('PDF ডাউনলোড শুরু হয়েছে!');
+  } catch(e) { toast('PDF ডাউনলোড ব্যর্থ হয়েছে।', 'error'); }
+}
+
+function dlDaily() { dlPDF('/api/reports/daily/pdf', 'daily_report.pdf'); }
+function dlCustom() {
+  const s = document.getElementById('start').value;
+  const e = document.getElementById('end').value;
+  if (!s || !e) { toast('তারিখ দিন', 'error'); return; }
+  dlPDF(`/api/reports/custom_period/pdf?start_date=${s}&end_date=${e}`, `report_${s}_${e}.pdf`);
+}
+
+loadDaily();
+</script>
+<div class="footer-credit">
+  Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
+  <a href="mailto:shojeb.ruetete18@gmail.com">shojeb.ruetete18@gmail.com</a>
+</div>
 </body>
 </html>

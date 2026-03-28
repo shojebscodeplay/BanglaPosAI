@@ -1,266 +1,203 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BanglaPosAI — নতুন বিক্রয়</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="app.js"></script>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: 'Hind Siliguri', sans-serif; background: #f5f7f5; color: #1a2e1a; min-height: 100vh; }
-        .navbar { background: #0f4525; padding: 0.75rem 0; box-shadow: 0 2px 12px rgba(0,0,0,0.15); }
-        .navbar-brand { color: #fff !important; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
-        .brand-icon-sm { width: 32px; height: 32px; background: rgba(255,255,255,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
-        .nav-link { color: rgba(255,255,255,0.8) !important; font-size: 0.9rem; padding: 0.5rem 0.75rem !important; border-radius: 8px; transition: all 0.2s; }
-        .nav-link:hover, .nav-link.active { color: #fff !important; background: rgba(255,255,255,0.12); }
-        .btn-logout { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-family: 'Hind Siliguri', sans-serif; font-size: 0.85rem; padding: 0.4rem 0.9rem; }
-        .page-content { padding: 1.5rem 1rem; max-width: 900px; margin: 0 auto; }
-        .page-header { margin-bottom: 1.5rem; }
-        .page-header h1 { font-size: 1.3rem; font-weight: 700; margin: 0; }
-        .card { background: #fff; border-radius: 16px; border: 1px solid #d4e4d4; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.04); margin-bottom: 1rem; }
-        .section-title { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
-        .form-label { font-weight: 500; color: #1a2e1a; font-size: 0.9rem; }
-        .form-control, .form-select { border: 1.5px solid #d4e4d4; border-radius: 10px; padding: 0.6rem 1rem; font-family: 'Hind Siliguri', sans-serif; font-size: 0.95rem; }
-        .form-control:focus, .form-select:focus { border-color: #1a6b3c; box-shadow: 0 0 0 3px rgba(26,107,60,0.1); outline: none; }
-        .btn-green { background: linear-gradient(135deg, #1a6b3c, #2d9e5f); color: #fff; border: none; border-radius: 10px; padding: 0.6rem 1.25rem; font-family: 'Hind Siliguri', sans-serif; font-size: 0.95rem; font-weight: 600; transition: all 0.2s; cursor: pointer; }
-        .btn-green:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,107,60,0.3); }
-        .btn-outline-danger { border-radius: 8px; font-family: 'Hind Siliguri', sans-serif; }
-        .cart-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: #f9fdf9; border-radius: 10px; border: 1px solid #d4e4d4; margin-bottom: 0.5rem; }
-        .cart-item .product-name { font-weight: 500; font-size: 0.9rem; flex: 1; }
-        .cart-item .item-total { font-weight: 600; color: #1a6b3c; white-space: nowrap; }
-        .cart-item .qty-control { display: flex; align-items: center; gap: 0.4rem; }
-        .qty-btn { width: 28px; height: 28px; border: 1.5px solid #d4e4d4; border-radius: 6px; background: #fff; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
-        .qty-btn:hover { border-color: #1a6b3c; color: #1a6b3c; }
-        .qty-display { min-width: 32px; text-align: center; font-weight: 600; }
-        .remove-btn { background: #fee2e2; color: #dc2626; border: none; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; }
-        .remove-btn:hover { background: #fecaca; }
-        .total-section { background: linear-gradient(135deg, #1a6b3c, #2d9e5f); border-radius: 16px; padding: 1.5rem; color: #fff; }
-        .total-label { font-size: 0.9rem; opacity: 0.85; }
-        .total-amount { font-size: 2.2rem; font-weight: 700; }
-        .btn-confirm { background: #fff; color: #1a6b3c; border: none; border-radius: 10px; padding: 0.75rem 2rem; font-family: 'Hind Siliguri', sans-serif; font-size: 1.05rem; font-weight: 700; width: 100%; transition: all 0.2s; cursor: pointer; margin-top: 1rem; }
-        .btn-confirm:hover { background: #f0fdf4; transform: translateY(-1px); }
-        .empty-cart { text-align: center; padding: 2rem; color: #6b7c6b; }
-        .empty-cart .icon { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
-        .alert { border-radius: 10px; font-size: 0.9rem; border: none; }
-        .alert-danger { background: #fdf0f0; color: #dc3545; }
-        .alert-success { background: #f0fdf4; color: #166534; }
-        .spinner-border { width: 1.1rem; height: 1.1rem; border-width: 2px; }
-        .product-price { font-size: 0.8rem; color: #6b7c6b; }
-        .stock-info { font-size: 0.78rem; }
-        .badge-yellow { background: #fef9c3; color: #854d0e; border-radius: 6px; padding: 0.15rem 0.5rem; font-size: 0.75rem; }
-    </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316a34a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='white'>$</text></svg>">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>নতুন বিক্রয় — BanglaPosAI</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg">
-        <div class="container-fluid px-3">
-            <a class="navbar-brand" href="dashboard.html"><span class="brand-icon-sm">🛒</span> BanglaPosAI</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navMenu">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="dashboard.html">🏠 ড্যাশবোর্ড</a></li>
-                    <li class="nav-item"><a class="nav-link" href="products.html">📦 পণ্য</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="new-sale.html">🛒 বিক্রয়</a></li>
-                    <li class="nav-item"><a class="nav-link" href="reports.html">📊 রিপোর্ট</a></li>
-                </ul>
-                <button class="btn btn-logout" onclick="logout()">🚪 লগআউট</button>
-            </div>
-        </div>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">🛒</div>
+      <div class="sb-logo-text"><div class="t1">BanglaPosAI</div><div class="t2">স্মার্ট দোকান ব্যবস্থাপনা</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section-label">মেনু</div>
+      <a class="nav-link" href="dashboard.html" data-page="dashboard.html"><span class="ni">📊</span><span class="nb">ড্যাশবোর্ড</span></a>
+      <a class="nav-link" href="products.html"  data-page="products.html"><span class="ni">📦</span><span class="nb">পণ্য তালিকা</span></a>
+      <a class="nav-link" href="new-sale.html"  data-page="new-sale.html"><span class="ni">🛍️</span><span class="nb">নতুন বিক্রয়</span></a>
+      <a class="nav-link" href="sales.html"     data-page="sales.html"><span class="ni">📋</span><span class="nb">বিক্রয় ইতিহাস</span></a>
+      <a class="nav-link" href="reports.html"   data-page="reports.html"><span class="ni">📈</span><span class="nb">রিপোর্ট</span></a>
     </nav>
+    <div class="sb-footer">
+      <div class="sb-user" id="sidebar-user"><div class="sb-avatar">?</div><div><div class="sb-uname">লোড হচ্ছে...</div></div></div>
+      <button class="nav-link" onclick="logout()" style="color:rgba(255,100,100,.7);"><span class="ni">🚪</span><span class="nb">লগআউট</span></button>
+    </div>
+  </aside>
 
-    <div class="page-content">
-        <div class="page-header">
-            <h1>🛒 নতুন বিক্রয়</h1>
-        </div>
-
-        <div id="alertBox" class="d-none mb-3"></div>
-
-        <div class="row g-3">
-            <!-- Left: Product Selection -->
-            <div class="col-lg-7">
-                <div class="card">
-                    <div class="section-title">পণ্য বাছাই করুন</div>
-                    <div class="mb-3">
-                        <input type="text" id="productSearch" class="form-control" placeholder="🔍 পণ্যের নাম লিখুন..." oninput="filterProductList()">
-                    </div>
-                    <div id="productList" style="max-height: 400px; overflow-y: auto;">
-                        <div class="empty-cart"><span class="icon">⏳</span>পণ্য লোড হচ্ছে...</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right: Cart -->
-            <div class="col-lg-5">
-                <div class="card">
-                    <div class="section-title">🧺 বিক্রয় তালিকা</div>
-                    <div id="cartItems">
-                        <div class="empty-cart"><span class="icon">🛒</span>কোনো পণ্য যোগ করা হয়নি</div>
-                    </div>
-                </div>
-
-                <div class="total-section" id="totalSection" style="display:none;">
-                    <div class="total-label">মোট মূল্য</div>
-                    <div class="total-amount" id="totalAmount">৳০</div>
-                    <div style="font-size:0.85rem; opacity:0.8; margin-top:0.25rem;" id="itemCount"></div>
-                    <button class="btn-confirm" id="confirmBtn" onclick="confirmSale()">
-                        ✅ বিক্রয় নিশ্চিত করুন
-                    </button>
-                </div>
-            </div>
-        </div>
+  <div class="main-area">
+    <div class="topbar">
+      <span class="topbar-title">নতুন বিক্রয়</span>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        requireAuth();
+    <div class="page-body">
+      <div class="g2" style="align-items:start;">
 
-        let allProducts = [];
-        let cart = {}; // { product_id: { product, quantity } }
+        <!-- Left: Add product -->
+        <div class="card">
+          <div class="card-head"><span class="card-title">পণ্য যোগ করুন</span></div>
+          <div class="card-body">
+            <div class="form-row">
+              <label class="form-lbl">পণ্য বেছে নিন</label>
+              <select class="form-inp" id="prod-sel">
+                <option value="">— পণ্য বেছে নিন —</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-lbl">পরিমাণ</label>
+              <input class="form-inp" type="number" id="qty" value="1" min="1">
+            </div>
+            <div id="sel-preview" style="display:none;background:var(--green-50);border:1px solid var(--green-100);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;">
+              <div style="font-size:13px;color:var(--gray-500);margin-bottom:4px;">নির্বাচিত পণ্য</div>
+              <div style="font-weight:600;color:var(--gray-800);" id="prev-name"></div>
+              <div style="font-size:13px;color:var(--green-700);margin-top:2px;" id="prev-price"></div>
+            </div>
+            <button class="btn btn-primary" onclick="addToCart()">+ তালিকায় যোগ করুন</button>
+          </div>
+        </div>
 
-        async function loadProducts() {
-            try {
-                const res = await apiFetch('/api/products');
-                allProducts = await res.json();
-                renderProductList(allProducts);
-            } catch (e) {
-                document.getElementById('productList').innerHTML =
-                    '<div class="empty-cart"><span class="icon">❌</span>পণ্য লোড হয়নি</div>';
-            }
-        }
+        <!-- Right: Cart -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">বিক্রয় তালিকা</span>
+            <span class="badge badge-green" id="cart-count">০ টি পণ্য</span>
+          </div>
+          <div class="card-body" style="min-height:200px;" id="cart-wrap">
+            <div class="empty-box"><div class="eic">🛒</div><p>এখনো কোনো পণ্য যোগ করা হয়নি</p></div>
+          </div>
+          <div id="cart-bottom" style="display:none;">
+            <div class="card-body" style="padding-top:0;">
+              <div class="total-bar">
+                <span class="tl">মোট পরিশোধযোগ্য</span>
+                <span class="ta" id="cart-total">৳০</span>
+              </div>
+            </div>
+            <div class="card-foot" style="display:flex;justify-content:flex-end;gap:10px;">
+              <button class="btn btn-outline btn-sm" onclick="clearCart()">🗑️ মুছুন</button>
+              <button class="btn btn-primary btn-sm" style="width:auto;" id="done-btn" onclick="completeSale()">✓ বিক্রয় সম্পন্ন করুন</button>
+            </div>
+          </div>
+        </div>
 
-        function renderProductList(products) {
-            const el = document.getElementById('productList');
-            const active = products.filter(p => p.stock > 0);
-            if (active.length === 0) {
-                el.innerHTML = '<div class="empty-cart"><span class="icon">📦</span>কোনো পণ্য পাওয়া যায়নি</div>';
-                return;
-            }
-            el.innerHTML = active.map(p => `
-                <div class="cart-item" style="cursor:pointer;" onclick="addToCart(${p.id})">
-                    <div style="flex:1;">
-                        <div class="product-name">${p.name}</div>
-                        <div class="product-price">৳${Number(p.selling_price).toLocaleString()} / পিস</div>
-                    </div>
-                    <div class="text-end">
-                        <div class="stock-info ${p.stock <= 5 ? 'badge-yellow' : ''}">স্টক: ${p.stock}</div>
-                    </div>
-                    <button class="btn-green" style="padding:0.35rem 0.75rem; font-size:0.85rem;" onclick="event.stopPropagation(); addToCart(${p.id})">+ যোগ</button>
-                </div>
-            `).join('');
-        }
+      </div>
+    </div>
+  </div>
+</div>
 
-        function filterProductList() {
-            const q = document.getElementById('productSearch').value.toLowerCase();
-            renderProductList(allProducts.filter(p => p.name.toLowerCase().includes(q)));
-        }
+<script src="app.js"></script>
+<script>
+requireAuth();
+setActiveNav('new-sale.html');
+loadSidebarUser();
 
-        function addToCart(productId) {
-            const p = allProducts.find(x => x.id === productId);
-            if (!p) return;
-            if (cart[productId]) {
-                if (cart[productId].quantity >= p.stock) {
-                    showAlert(`"${p.name}" এর স্টক সীমা পেরিয়ে গেছে!`, 'danger');
-                    return;
-                }
-                cart[productId].quantity++;
-            } else {
-                cart[productId] = { product: p, quantity: 1 };
-            }
-            renderCart();
-        }
+let products = [];
+let cart = [];
 
-        function updateQty(productId, delta) {
-            if (!cart[productId]) return;
-            const newQty = cart[productId].quantity + delta;
-            if (newQty <= 0) { removeFromCart(productId); return; }
-            if (newQty > cart[productId].product.stock) {
-                showAlert('স্টক সীমা পেরিয়ে গেছে!', 'danger'); return;
-            }
-            cart[productId].quantity = newQty;
-            renderCart();
-        }
+async function load() {
+  products = await apiFetch('GET', '/api/products') || [];
+  const sel = document.getElementById('prod-sel');
+  sel.innerHTML = '<option value="">— পণ্য বেছে নিন —</option>' +
+    products.map(p => `<option value="${p.id}" data-sell="${p.selling_price}" data-name="${p.name}" data-stock="${p.stock}">${p.name} — ${taka(p.selling_price)}</option>`).join('');
+}
 
-        function removeFromCart(productId) {
-            delete cart[productId];
-            renderCart();
-        }
+document.getElementById('prod-sel').addEventListener('change', function() {
+  const opt = this.selectedOptions[0];
+  const prev = document.getElementById('sel-preview');
+  if (!this.value) { prev.style.display = 'none'; return; }
+  document.getElementById('prev-name').textContent  = opt.dataset.name;
+  document.getElementById('prev-price').textContent = `বিক্রয়মূল্য: ${taka(opt.dataset.sell)} | স্টক: ${opt.dataset.stock} টি`;
+  prev.style.display = 'block';
+});
 
-        function renderCart() {
-            const el = document.getElementById('cartItems');
-            const items = Object.values(cart);
+function addToCart() {
+  const sel = document.getElementById('prod-sel');
+  const qty = parseInt(document.getElementById('qty').value);
+  const opt = sel.selectedOptions[0];
+  if (!sel.value) { toast('পণ্য বেছে নিন', 'error'); return; }
+  if (qty < 1)    { toast('পরিমাণ ১ এর কম হবে না', 'error'); return; }
 
-            if (items.length === 0) {
-                el.innerHTML = '<div class="empty-cart"><span class="icon">🛒</span>কোনো পণ্য যোগ করা হয়নি</div>';
-                document.getElementById('totalSection').style.display = 'none';
-                return;
-            }
+  const existing = cart.find(i => i.id == sel.value);
+  if (existing) existing.qty += qty;
+  else cart.push({ id: parseInt(sel.value), name: opt.dataset.name, sell: parseFloat(opt.dataset.sell), qty });
 
-            el.innerHTML = items.map(({ product: p, quantity }) => `
-                <div class="cart-item">
-                    <div style="flex:1;">
-                        <div class="product-name">${p.name}</div>
-                        <div class="product-price">৳${Number(p.selling_price).toLocaleString()} × ${quantity}</div>
-                    </div>
-                    <div class="qty-control">
-                        <button class="qty-btn" onclick="updateQty(${p.id}, -1)">−</button>
-                        <span class="qty-display">${quantity}</span>
-                        <button class="qty-btn" onclick="updateQty(${p.id}, 1)">+</button>
-                    </div>
-                    <div class="item-total">৳${(Number(p.selling_price) * quantity).toLocaleString()}</div>
-                    <button class="remove-btn" onclick="removeFromCart(${p.id})">✕</button>
-                </div>
-            `).join('');
+  sel.value = '';
+  document.getElementById('qty').value = 1;
+  document.getElementById('sel-preview').style.display = 'none';
+  renderCart();
+}
 
-            const total = items.reduce((sum, { product: p, quantity }) => sum + Number(p.selling_price) * quantity, 0);
-            const totalCount = items.reduce((sum, { quantity }) => sum + quantity, 0);
+function removeItem(idx) { cart.splice(idx, 1); renderCart(); }
+function clearCart() { cart = []; renderCart(); }
 
-            document.getElementById('totalAmount').textContent = '৳' + total.toLocaleString();
-            document.getElementById('itemCount').textContent = `${items.length} ধরনের পণ্য • মোট ${totalCount} পিস`;
-            document.getElementById('totalSection').style.display = 'block';
-        }
+function renderCart() {
+  const wrap   = document.getElementById('cart-wrap');
+  const bottom = document.getElementById('cart-bottom');
+  const count  = document.getElementById('cart-count');
 
-        async function confirmSale() {
-            const items = Object.values(cart);
-            if (items.length === 0) { showAlert('কোনো পণ্য যোগ করা হয়নি।', 'danger'); return; }
+  if (!cart.length) {
+    wrap.innerHTML = '<div class="empty-box"><div class="eic">🛒</div><p>এখনো কোনো পণ্য যোগ করা হয়নি</p></div>';
+    bottom.style.display = 'none';
+    count.textContent = '০ টি পণ্য';
+    return;
+  }
 
-            const btn = document.getElementById('confirmBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>প্রক্রিয়া হচ্ছে...';
+  count.textContent = cart.length + ' টি পণ্য';
+  const total = cart.reduce((s, i) => s + i.sell * i.qty, 0);
 
-            const payload = {
-                items: items.map(({ product, quantity }) => ({
-                    product_id: product.id,
-                    quantity
-                }))
-            };
+  wrap.innerHTML = cart.map((item, idx) => `
+    <div class="cart-row">
+      <span class="cr-name">${item.name}</span>
+      <span class="cr-qty">${item.qty} টি</span>
+      <span class="cr-price">${taka(item.sell * item.qty)}</span>
+      <button class="btn-icon" onclick="removeItem(${idx})" style="color:var(--red-500);">✕</button>
+    </div>`).join('');
 
-            try {
-                const res = await apiFetch('/api/sales', { method: 'POST', body: JSON.stringify(payload) });
-                if (!res.ok) { const d = await res.json(); throw new Error(d.detail || 'বিক্রয় সম্পন্ন হয়নি'); }
+  document.getElementById('cart-total').textContent = taka(total);
+  bottom.style.display = 'block';
+}
 
-                cart = {};
-                renderCart();
-                showAlert('✅ বিক্রয় সফলভাবে সম্পন্ন হয়েছে!', 'success');
-                await loadProducts(); // refresh stock
-            } catch (err) {
-                showAlert(err.message, 'danger');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '✅ বিক্রয় নিশ্চিত করুন';
-            }
-        }
+async function completeSale() {
+  const btn = document.getElementById('done-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> সম্পন্ন হচ্ছে...';
+  try {
+    const sale = await apiFetch('POST', '/api/sales', {
+      items: cart.map(i => ({ product_id: i.id, quantity: i.qty }))
+    });
+    toast('বিক্রয় সফলভাবে সম্পন্ন হয়েছে! 🎉');
+    cart = [];
+    renderCart();
+  if (sale?.id) {
+    setTimeout(async () => {
+      try {
+        const res = await fetch(`${API}/api/sales/${sale.id}/receipt`, {
+          headers: {
+            Authorization: `Bearer ${getToken()}`
+          }
+        });
 
-        function showAlert(msg, type) {
-            const el = document.getElementById('alertBox');
-            el.className = `alert alert-${type} mb-3`;
-            el.textContent = msg;
-            setTimeout(() => el.className = 'd-none mb-3', 4000);
-        }
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        window.open(url);
 
-        loadProducts();
-    </script>
+      } catch (e) {
+        toast('Receipt load করতে সমস্যা হয়েছে', 'error');
+      }
+    }, 600);
+  }
+  } catch(e) { toast(e.message, 'error'); }
+  btn.disabled = false;
+  btn.innerHTML = '✓ বিক্রয় সম্পন্ন করুন';
+}
+
+load();
+</script>
+<div class="footer-credit">
+  Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
+  <a href="mailto:shojeb.ruetete18@gmail.com">shojeb.ruetete18@gmail.com</a>
+</div>
 </body>
 </html>

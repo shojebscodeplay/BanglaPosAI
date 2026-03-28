@@ -1,290 +1,213 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BanglaPosAI — পণ্য</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="app.js"></script>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: 'Hind Siliguri', sans-serif; background: #f5f7f5; color: #1a2e1a; min-height: 100vh; }
-        .navbar { background: #0f4525; padding: 0.75rem 0; box-shadow: 0 2px 12px rgba(0,0,0,0.15); }
-        .navbar-brand { color: #fff !important; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
-        .brand-icon-sm { width: 32px; height: 32px; background: rgba(255,255,255,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
-        .nav-link { color: rgba(255,255,255,0.8) !important; font-size: 0.9rem; padding: 0.5rem 0.75rem !important; border-radius: 8px; transition: all 0.2s; }
-        .nav-link:hover, .nav-link.active { color: #fff !important; background: rgba(255,255,255,0.12); }
-        .btn-logout { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-family: 'Hind Siliguri', sans-serif; font-size: 0.85rem; padding: 0.4rem 0.9rem; }
-        .btn-logout:hover { background: rgba(255,255,255,0.2); color: #fff; }
-        .page-content { padding: 1.5rem 1rem; max-width: 1100px; margin: 0 auto; }
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem; }
-        .page-header h1 { font-size: 1.3rem; font-weight: 700; margin: 0; }
-        .btn-green { background: linear-gradient(135deg, #1a6b3c, #2d9e5f); color: #fff; border: none; border-radius: 10px; padding: 0.6rem 1.25rem; font-family: 'Hind Siliguri', sans-serif; font-size: 0.95rem; font-weight: 600; transition: all 0.2s; cursor: pointer; }
-        .btn-green:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,107,60,0.3); color: #fff; }
-        .card { background: #fff; border-radius: 16px; border: 1px solid #d4e4d4; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
-        .search-bar { background: #fff; border: 1.5px solid #d4e4d4; border-radius: 10px; padding: 0.6rem 1rem; width: 100%; font-family: 'Hind Siliguri', sans-serif; font-size: 0.95rem; }
-        .search-bar:focus { border-color: #1a6b3c; box-shadow: 0 0 0 3px rgba(26,107,60,0.1); outline: none; }
-        .product-table { width: 100%; border-collapse: collapse; }
-        .product-table th { padding: 0.75rem 1rem; text-align: left; font-size: 0.85rem; font-weight: 600; color: #6b7c6b; border-bottom: 2px solid #d4e4d4; white-space: nowrap; }
-        .product-table td { padding: 0.85rem 1rem; border-bottom: 1px solid #f0f7f0; font-size: 0.9rem; vertical-align: middle; }
-        .product-table tr:last-child td { border-bottom: none; }
-        .product-table tr:hover td { background: #f9fdf9; }
-        .badge-green { background: #dcfce7; color: #166534; border-radius: 6px; padding: 0.2rem 0.6rem; font-size: 0.8rem; font-weight: 500; }
-        .badge-red { background: #fef2f2; color: #991b1b; border-radius: 6px; padding: 0.2rem 0.6rem; font-size: 0.8rem; font-weight: 500; }
-        .badge-yellow { background: #fef9c3; color: #854d0e; border-radius: 6px; padding: 0.2rem 0.6rem; font-size: 0.8rem; font-weight: 500; }
-        .action-btn { border: none; border-radius: 8px; padding: 0.35rem 0.7rem; font-size: 0.8rem; cursor: pointer; font-family: 'Hind Siliguri', sans-serif; transition: all 0.2s; }
-        .btn-edit { background: #dbeafe; color: #1d4ed8; }
-        .btn-edit:hover { background: #bfdbfe; }
-        .btn-delete { background: #fee2e2; color: #dc2626; }
-        .btn-delete:hover { background: #fecaca; }
-        .empty-state { text-align: center; padding: 3rem; color: #6b7c6b; }
-        .empty-state .icon { font-size: 3rem; display: block; margin-bottom: 0.75rem; }
-        .modal-content { border-radius: 16px; border: none; }
-        .modal-header { border-bottom: 1px solid #d4e4d4; padding: 1.25rem 1.5rem; }
-        .modal-title { font-weight: 600; font-size: 1.1rem; }
-        .modal-body { padding: 1.5rem; }
-        .modal-footer { border-top: 1px solid #d4e4d4; padding: 1rem 1.5rem; }
-        .form-label { font-weight: 500; color: #1a2e1a; font-size: 0.9rem; }
-        .form-control { border: 1.5px solid #d4e4d4; border-radius: 10px; padding: 0.6rem 1rem; font-family: 'Hind Siliguri', sans-serif; font-size: 0.95rem; }
-        .form-control:focus { border-color: #1a6b3c; box-shadow: 0 0 0 3px rgba(26,107,60,0.1); outline: none; }
-        .alert { border-radius: 10px; font-size: 0.9rem; border: none; }
-        .alert-danger { background: #fdf0f0; color: #dc3545; }
-        .alert-success { background: #f0fdf4; color: #166534; }
-        .spinner-border { width: 1.1rem; height: 1.1rem; border-width: 2px; }
-        @media (max-width: 768px) {
-            .hide-mobile { display: none; }
-        }
-    </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316a34a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='white'>$</text></svg>">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>পণ্য তালিকা — BanglaPosAI</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg">
-        <div class="container-fluid px-3">
-            <a class="navbar-brand" href="dashboard.html"><span class="brand-icon-sm">🛒</span> BanglaPosAI</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navMenu">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="dashboard.html">🏠 ড্যাশবোর্ড</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="products.html">📦 পণ্য</a></li>
-                    <li class="nav-item"><a class="nav-link" href="new-sale.html">🛒 বিক্রয়</a></li>
-                    <li class="nav-item"><a class="nav-link" href="reports.html">📊 রিপোর্ট</a></li>
-                </ul>
-                <button class="btn btn-logout" onclick="logout()">🚪 লগআউট</button>
-            </div>
-        </div>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">🛒</div>
+      <div class="sb-logo-text"><div class="t1">BanglaPosAI</div><div class="t2">স্মার্ট দোকান ব্যবস্থাপনা</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section-label">মেনু</div>
+      <a class="nav-link" href="dashboard.html" data-page="dashboard.html"><span class="ni">📊</span><span class="nb">ড্যাশবোর্ড</span></a>
+      <a class="nav-link" href="products.html"  data-page="products.html"><span class="ni">📦</span><span class="nb">পণ্য তালিকা</span></a>
+      <a class="nav-link" href="new-sale.html"  data-page="new-sale.html"><span class="ni">🛍️</span><span class="nb">নতুন বিক্রয়</span></a>
+      <a class="nav-link" href="sales.html"     data-page="sales.html"><span class="ni">📋</span><span class="nb">বিক্রয় ইতিহাস</span></a>
+      <a class="nav-link" href="reports.html"   data-page="reports.html"><span class="ni">📈</span><span class="nb">রিপোর্ট</span></a>
     </nav>
+    <div class="sb-footer">
+      <div class="sb-user" id="sidebar-user"><div class="sb-avatar">?</div><div><div class="sb-uname">লোড হচ্ছে...</div></div></div>
+      <button class="nav-link" onclick="logout()" style="color:rgba(255,100,100,.7);"><span class="ni">🚪</span><span class="nb">লগআউট</span></button>
+    </div>
+  </aside>
 
-    <div class="page-content">
-        <div class="page-header">
-            <h1>📦 পণ্য ব্যবস্থাপনা</h1>
-            <button class="btn-green" onclick="openAddModal()">➕ নতুন পণ্য যোগ করুন</button>
+  <div class="main-area">
+    <div class="topbar">
+      <span class="topbar-title">পণ্য তালিকা</span>
+      <div class="topbar-actions">
+        <div class="search-wrap">
+          <span class="si">🔍</span>
+          <input class="form-inp" id="search" placeholder="পণ্য খুঁজুন..." style="width:220px;" oninput="filterProducts()">
         </div>
-
-        <div id="alertBox" class="d-none mb-3"></div>
-
-        <div class="card">
-            <div class="mb-3">
-                <input type="text" class="search-bar" id="searchInput" placeholder="🔍 পণ্যের নাম দিয়ে খুঁজুন..." oninput="filterProducts()">
-            </div>
-            <div class="table-responsive">
-                <table class="product-table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>পণ্যের নাম</th>
-                            <th>ক্রয় মূল্য</th>
-                            <th>বিক্রয় মূল্য</th>
-                            <th>স্টক</th>
-                            <th class="hide-mobile">মুনাফা</th>
-                            <th>অ্যাকশন</th>
-                        </tr>
-                    </thead>
-                    <tbody id="productTableBody">
-                        <tr><td colspan="7" class="empty-state"><span class="icon">⏳</span>লোড হচ্ছে...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('add-modal')">+ নতুন পণ্য</button>
+      </div>
     </div>
 
-    <!-- Add/Edit Modal -->
-    <div class="modal fade" id="productModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalTitle">নতুন পণ্য যোগ করুন</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div id="modalAlert" class="d-none mb-3"></div>
-                    <input type="hidden" id="editId">
-                    <div class="mb-3">
-                        <label class="form-label">পণ্যের নাম *</label>
-                        <input type="text" id="pName" class="form-control" placeholder="যেমন: চিনি, আটা, তেল">
-                    </div>
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <label class="form-label">ক্রয় মূল্য (৳) *</label>
-                            <input type="number" id="pBuyingPrice" class="form-control" placeholder="০">
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label">বিক্রয় মূল্য (৳) *</label>
-                            <input type="number" id="pSellingPrice" class="form-control" placeholder="০">
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <label class="form-label">স্টক পরিমাণ *</label>
-                        <input type="number" id="pStock" class="form-control" placeholder="০">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বাতিল</button>
-                    <button type="button" class="btn-green" id="saveBtn" onclick="saveProduct()">সংরক্ষণ করুন</button>
-                </div>
-            </div>
+    <div class="page-body">
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>পণ্যের নাম</th>
+                <th>ক্রয়মূল্য</th>
+                <th>বিক্রয়মূল্য</th>
+                <th>লাভ/পণ্য</th>
+                <th>স্টক</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="prod-body">
+              <tr><td colspan="6" class="text-center" style="padding:30px;color:#9ca3af;">লোড হচ্ছে...</td></tr>
+            </tbody>
+          </table>
         </div>
+      </div>
     </div>
+  </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        requireAuth();
-        let allProducts = [];
-        const modal = new bootstrap.Modal(document.getElementById('productModal'));
+<!-- Add Modal -->
+<div class="modal-bg" id="add-modal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <span class="modal-title">নতুন পণ্য যোগ করুন</span>
+      <button class="btn-icon" onclick="closeModal('add-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row"><label class="form-lbl">পণ্যের নাম</label><input class="form-inp" id="a-name" placeholder="পণ্যের নাম লিখুন"></div>
+      <div class="g2">
+        <div class="form-row"><label class="form-lbl">ক্রয়মূল্য (৳)</label><input class="form-inp" type="number" id="a-cost" placeholder="০" min="0"></div>
+        <div class="form-row"><label class="form-lbl">বিক্রয়মূল্য (৳)</label><input class="form-inp" type="number" id="a-sell" placeholder="০" min="0"></div>
+      </div>
+      <div class="form-row"><label class="form-lbl">স্টক পরিমাণ</label><input class="form-inp" type="number" id="a-stock" placeholder="০" min="0"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('add-modal')">বাতিল</button>
+      <button class="btn btn-primary" style="width:auto;" id="add-btn" onclick="addProduct()">যোগ করুন</button>
+    </div>
+  </div>
+</div>
 
-        async function loadProducts() {
-            try {
-                const res = await apiFetch('/api/products');
-                allProducts = await res.json();
-                renderTable(allProducts);
-            } catch (e) {
-                document.getElementById('productTableBody').innerHTML =
-                    '<tr><td colspan="7" class="empty-state"><span class="icon">❌</span>লোড করা সম্ভব হয়নি</td></tr>';
-            }
-        }
+<!-- Edit Modal -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <span class="modal-title">পণ্য সম্পাদনা</span>
+      <button class="btn-icon" onclick="closeModal('edit-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="e-id">
+      <div class="form-row"><label class="form-lbl">পণ্যের নাম</label><input class="form-inp" id="e-name"></div>
+      <div class="g2">
+        <div class="form-row"><label class="form-lbl">ক্রয়মূল্য (৳)</label><input class="form-inp" type="number" id="e-cost"></div>
+        <div class="form-row"><label class="form-lbl">বিক্রয়মূল্য (৳)</label><input class="form-inp" type="number" id="e-sell"></div>
+      </div>
+      <div class="form-row"><label class="form-lbl">স্টক পরিমাণ</label><input class="form-inp" type="number" id="e-stock"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('edit-modal')">বাতিল</button>
+      <button class="btn btn-primary" style="width:auto;" onclick="updateProduct()">আপডেট করুন</button>
+    </div>
+  </div>
+</div>
 
-        function renderTable(products) {
-            const tbody = document.getElementById('productTableBody');
-            if (products.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><span class="icon">📦</span>কোনো পণ্য নেই। নতুন পণ্য যোগ করুন।</div></td></tr>';
-                return;
-            }
-            tbody.innerHTML = products.map(p => `
-                <tr>
-                    <td style="color:#6b7c6b; font-size:0.8rem;">#${p.id}</td>
-                    <td style="font-weight:500;">${p.name}</td>
-                    <td>৳${Number(p.buying_price).toLocaleString()}</td>
-                    <td>৳${Number(p.selling_price).toLocaleString()}</td>
-                    <td>${stockBadge(p.stock)}</td>
-                    <td class="hide-mobile"><span class="badge-green">${p.profit_margin}%</span></td>
-                    <td>
-                        <button class="action-btn btn-edit me-1" onclick="openEditModal(${p.id})">✏️ সম্পাদনা</button>
-                        <button class="action-btn btn-delete" onclick="deleteProduct(${p.id}, '${p.name}')">🗑️ মুছুন</button>
-                    </td>
-                </tr>
-            `).join('');
-        }
+<script src="app.js"></script>
+<script>
+requireAuth();
+setActiveNav('products.html');
+loadSidebarUser();
 
-        function stockBadge(stock) {
-            if (stock <= 0) return `<span class="badge-red">স্টক নেই</span>`;
-            if (stock <= 5) return `<span class="badge-yellow">⚠️ ${stock}</span>`;
-            return `<span class="badge-green">${stock}</span>`;
-        }
+let all = [];
 
-        function filterProducts() {
-            const q = document.getElementById('searchInput').value.toLowerCase();
-            renderTable(allProducts.filter(p => p.name.toLowerCase().includes(q)));
-        }
+async function load() {
+  all = await apiFetch('GET', '/api/products') || [];
+  render(all);
+}
 
-        function openAddModal() {
-            document.getElementById('modalTitle').textContent = 'নতুন পণ্য যোগ করুন';
-            document.getElementById('editId').value = '';
-            document.getElementById('pName').value = '';
-            document.getElementById('pBuyingPrice').value = '';
-            document.getElementById('pSellingPrice').value = '';
-            document.getElementById('pStock').value = '';
-            document.getElementById('modalAlert').className = 'd-none mb-3';
-            modal.show();
-        }
+function render(list) {
+  const tb = document.getElementById('prod-body');
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="6"><div class="empty-box"><div class="eic">📦</div><p>কোনো পণ্য নেই। নতুন পণ্য যোগ করুন।</p></div></td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map(p => {
+    const profit = p.selling_price - p.buying_price;
+    const stockBadge = p.stock === 0 ? 'badge-red' : p.stock <= 5 ? 'badge-amber' : 'badge-green';
+    return `<tr>
+      <td class="fw6">${p.name}</td>
+      <td>${taka(p.buying_price)}</td>
+      <td class="fw6 text-green">${taka(p.selling_price)}</td>
+      <td><span class="badge badge-blue">+${taka(profit)}</span></td>
+      <td><span class="badge ${stockBadge}">${p.stock} টি</span></td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-xs" onclick="openEdit(${p.id})">✏️ সম্পাদনা</button>
+        <button class="btn btn-danger btn-xs" onclick="delProduct(${p.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
 
-        function openEditModal(id) {
-            const p = allProducts.find(x => x.id === id);
-            if (!p) return;
-            document.getElementById('modalTitle').textContent = 'পণ্য সম্পাদনা';
-            document.getElementById('editId').value = p.id;
-            document.getElementById('pName').value = p.name;
-            document.getElementById('pBuyingPrice').value = p.buying_price;
-            document.getElementById('pSellingPrice').value = p.selling_price;
-            document.getElementById('pStock').value = p.stock;
-            document.getElementById('modalAlert').className = 'd-none mb-3';
-            modal.show();
-        }
+function filterProducts() {
+  const q = document.getElementById('search').value.toLowerCase();
+  render(all.filter(p => p.name.toLowerCase().includes(q)));
+}
 
-        async function saveProduct() {
-            const id = document.getElementById('editId').value;
-            const name = document.getElementById('pName').value.trim();
-            const buying_price = parseFloat(document.getElementById('pBuyingPrice').value);
-            const selling_price = parseFloat(document.getElementById('pSellingPrice').value);
-            const stock = parseInt(document.getElementById('pStock').value);
-            const btn = document.getElementById('saveBtn');
+async function addProduct() {
+  const btn = document.getElementById('add-btn');
+  btn.disabled = true; btn.innerHTML = '<div class="spin"></div>';
+  try {
+    await apiFetch('POST', '/api/products', {
+      name: document.getElementById('a-name').value,
+      buying_price: parseFloat(document.getElementById('a-cost').value) || 0,
+      selling_price: parseFloat(document.getElementById('a-sell').value) || 0,
+      stock: parseInt(document.getElementById('a-stock').value) || 0,
+    });
+    toast('পণ্য যোগ হয়েছে!');
+    closeModal('add-modal');
+    ['a-name','a-cost','a-sell','a-stock'].forEach(id => document.getElementById(id).value = '');
+    load();
+  } catch(e) { toast(e.message, 'error'); }
+  btn.disabled = false; btn.innerHTML = 'যোগ করুন';
+}
 
-            if (!name || isNaN(buying_price) || isNaN(selling_price) || isNaN(stock)) {
-                showModalAlert('সব তথ্য সঠিকভাবে পূরণ করুন।', 'danger'); return;
-            }
-            if (selling_price <= buying_price) {
-                showModalAlert('বিক্রয় মূল্য অবশ্যই ক্রয় মূল্যের চেয়ে বেশি হতে হবে।', 'danger'); return;
-            }
+function openEdit(id) {
+  const p = all.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('e-id').value    = p.id;
+  document.getElementById('e-name').value  = p.name;
+  document.getElementById('e-cost').value  = p.buying_price;
+  document.getElementById('e-sell').value  = p.selling_price;
+  document.getElementById('e-stock').value = p.stock;
+  openModal('edit-modal');
+}
 
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>সংরক্ষণ...';
+async function updateProduct() {
+  const id = document.getElementById('e-id').value;
+  try {
+    await apiFetch('PUT', `/api/products/${id}`, {
+      name: document.getElementById('e-name').value,
+      buying_price: parseFloat(document.getElementById('e-cost').value),
+      selling_price: parseFloat(document.getElementById('e-sell').value),
+      stock: parseInt(document.getElementById('e-stock').value),
+    });
+    toast('পণ্য আপডেট হয়েছে!');
+    closeModal('edit-modal');
+    load();
+  } catch(e) { toast(e.message, 'error'); }
+}
 
-            const profit_margin = (((selling_price - buying_price) / buying_price) * 100).toFixed(2);
-            const body = { name, buying_price, selling_price, stock, profit_margin: parseFloat(profit_margin) };
+async function delProduct(id) {
+  if (!confirm('এই পণ্যটি মুছে ফেলবেন?')) return;
+  try {
+    await apiFetch('DELETE', `/api/products/${id}`);
+    toast('পণ্য মুছে ফেলা হয়েছে।');
+    load();
+  } catch(e) { toast(e.message, 'error'); }
+}
 
-            try {
-                const res = id
-                    ? await apiFetch(`/api/products/${id}`, { method: 'PUT', body: JSON.stringify(body) })
-                    : await apiFetch('/api/products', { method: 'POST', body: JSON.stringify(body) });
-
-                if (!res.ok) { const d = await res.json(); throw new Error(d.detail || 'ব্যর্থ হয়েছে'); }
-
-                modal.hide();
-                showPageAlert(id ? 'পণ্য আপডেট হয়েছে ✅' : 'নতুন পণ্য যোগ হয়েছে ✅', 'success');
-                loadProducts();
-            } catch (err) {
-                showModalAlert(err.message, 'danger');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = 'সংরক্ষণ করুন';
-            }
-        }
-
-        async function deleteProduct(id, name) {
-            if (!confirm(`"${name}" মুছে ফেলবেন?`)) return;
-            try {
-                await apiFetch(`/api/products/${id}`, { method: 'DELETE' });
-                showPageAlert('পণ্য মুছে ফেলা হয়েছে।', 'success');
-                loadProducts();
-            } catch (e) {
-                showPageAlert('মুছতে সমস্যা হয়েছে।', 'danger');
-            }
-        }
-
-        function showModalAlert(msg, type) {
-            const el = document.getElementById('modalAlert');
-            el.className = `alert alert-${type} mb-3`;
-            el.textContent = msg;
-        }
-
-        function showPageAlert(msg, type) {
-            const el = document.getElementById('alertBox');
-            el.className = `alert alert-${type} mb-3`;
-            el.textContent = msg;
-            setTimeout(() => el.className = 'd-none mb-3', 3000);
-        }
-
-        loadProducts();
-    </script>
+load();
+</script>
+<div class="footer-credit">
+  Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
+  <a href="mailto:shojeb.ruetete18@gmail.com">shojeb.ruetete18@gmail.com</a>
+</div>
 </body>
 </html>

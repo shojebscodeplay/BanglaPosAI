@@ -1,93 +1,112 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BanglaPosAI — লগইন</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root { --primary:#1a6b3c; --primary-light:#2d9e5f; --primary-dark:#0f4525; --bg:#f5f7f5; --text:#1a2e1a; --text-muted:#6b7c6b; --border:#d4e4d4; --danger:#dc3545; }
-        * { box-sizing:border-box; margin:0; padding:0; }
-        body { font-family:'Hind Siliguri',sans-serif; background:var(--bg); min-height:100vh; display:flex; align-items:center; justify-content:center; background-image:radial-gradient(circle at 20% 50%,rgba(26,107,60,.08) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(244,169,34,.08) 0%,transparent 40%); }
-        .login-wrapper { width:100%; max-width:420px; padding:1rem; }
-        .brand { text-align:center; margin-bottom:2rem; }
-        .brand-icon { width:64px; height:64px; background:linear-gradient(135deg,var(--primary),var(--primary-light)); border-radius:16px; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; font-size:1.8rem; box-shadow:0 8px 24px rgba(26,107,60,.25); }
-        .brand h1 { font-size:1.6rem; font-weight:700; color:var(--primary-dark); }
-        .brand p { color:var(--text-muted); font-size:.9rem; margin-top:.25rem; }
-        .card { background:#fff; border-radius:20px; border:1px solid var(--border); padding:2rem; box-shadow:0 4px 24px rgba(0,0,0,.06); }
-        .card h2 { font-size:1.2rem; font-weight:600; color:var(--text); margin-bottom:1.5rem; }
-        .form-label { font-weight:500; color:var(--text); font-size:.9rem; margin-bottom:.4rem; display:block; }
-        .form-control { border:1.5px solid var(--border); border-radius:10px; padding:.65rem 1rem; font-family:'Hind Siliguri',sans-serif; font-size:.95rem; color:var(--text); background:#fafcfa; transition:all .2s; width:100%; }
-        .form-control:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(26,107,60,.1); background:#fff; outline:none; }
-        .btn-primary { background:linear-gradient(135deg,var(--primary),var(--primary-light)); border:none; border-radius:10px; padding:.7rem 1.5rem; font-family:'Hind Siliguri',sans-serif; font-size:1rem; font-weight:600; width:100%; margin-top:.5rem; transition:all .2s; box-shadow:0 4px 12px rgba(26,107,60,.2); color:#fff; cursor:pointer; }
-        .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 18px rgba(26,107,60,.3); }
-        .alert { border-radius:10px; font-size:.9rem; padding:.65rem 1rem; border:none; }
-        .alert-danger { background:#fdf0f0; color:var(--danger); }
-        .divider { text-align:center; color:var(--text-muted); font-size:.85rem; margin:1.2rem 0; position:relative; }
-        .divider::before,.divider::after { content:''; position:absolute; top:50%; width:40%; height:1px; background:var(--border); }
-        .divider::before { left:0; } .divider::after { right:0; }
-        .register-link { text-align:center; font-size:.9rem; color:var(--text-muted); }
-        .register-link a { color:var(--primary); font-weight:600; text-decoration:none; }
-        .register-link a:hover { text-decoration:underline; }
-        .spinner-border { width:1.1rem; height:1.1rem; border-width:2px; }
-        .mb-3 { margin-bottom:1rem; }
-    </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316a34a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='white'>$</text></svg>">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>লগইন — BanglaPosAI</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="login-wrapper">
-        <div class="brand">
-            <div class="brand-icon">🛒</div>
-            <h1>BanglaPosAI</h1>
-            <p>বাংলাদেশের স্মার্ট দোকান ব্যবস্থাপনা</p>
-        </div>
-        <div class="card">
-            <h2>আপনার অ্যাকাউন্টে লগইন করুন</h2>
-            <div id="errorAlert" class="alert alert-danger d-none mb-3"></div>
-            <div class="mb-3">
-                <label class="form-label">ফোন নম্বর</label>
-                <input type="tel" id="phone" class="form-control" placeholder="01XXXXXXXXX">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">পাসওয়ার্ড</label>
-                <input type="password" id="password" class="form-control" placeholder="পাসওয়ার্ড লিখুন">
-            </div>
-            <button class="btn-primary" id="loginBtn" onclick="handleLogin()">লগইন করুন</button>
-            <div class="divider">অথবা</div>
-            <div class="register-link">নতুন অ্যাকাউন্ট নেই? <a href="register.html">রেজিস্ট্রেশন করুন</a></div>
-        </div>
-    </div>
-    <script>
-        const BASE_URL = 'http://localhost:8000';
-        if (localStorage.getItem('token')) window.location.href = 'dashboard.html';
+<div class="auth-root">
 
-        async function handleLogin() {
-            const phone = document.getElementById('phone').value.trim();
-            const password = document.getElementById('password').value;
-            const btn = document.getElementById('loginBtn');
-            document.getElementById('errorAlert').classList.add('d-none');
-            if (!phone || !password) { showError('ফোন নম্বর এবং পাসওয়ার্ড দিন।'); return; }
-            if (!phone.startsWith('01') || phone.length !== 11) { showError('সঠিক ফোন নম্বর দিন। যেমন: 01XXXXXXXXX'); return; }
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>লগইন হচ্ছে...';
-            try {
-                const res = await fetch(`${BASE_URL}/api/auth/login`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ phone, password })
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || 'লগইন ব্যর্থ হয়েছে');
-                localStorage.setItem('token', data.access_token);
-                window.location.href = 'dashboard.html';
-            } catch (err) {
-                showError(err.message);
-                btn.disabled = false;
-                btn.innerHTML = 'লগইন করুন';
-            }
-        }
-        function showError(msg) { const el = document.getElementById('errorAlert'); el.textContent = msg; el.classList.remove('d-none'); }
-        document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
-    </script>
+  <!-- Left panel -->
+  <div class="auth-panel">
+    <div class="auth-panel-inner">
+      <div class="auth-logo-mark">🛒</div>
+      <h1>BanglaPosAI</h1>
+      <p>বাংলাদেশের ছোট দোকানদারদের জন্য স্মার্ট বিক্রয় ব্যবস্থাপনা সিস্টেম</p>
+
+      <div class="auth-feat-list">
+        <div class="auth-feat">
+          <div class="auth-feat-icon">🤖</div>
+          <div class="auth-feat-text">
+            <strong>AI বিশ্লেষণ</strong>
+            <span>বাংলায় ব্যবসার insight</span>
+          </div>
+        </div>
+        <div class="auth-feat">
+          <div class="auth-feat-icon">📄</div>
+          <div class="auth-feat-text">
+            <strong>স্বয়ংক্রিয় রসিদ ও রিপোর্ট</strong>
+            <span>PDF তৈরি হয় তাৎক্ষণিকভাবে</span>
+          </div>
+        </div>
+        <div class="auth-feat">
+          <div class="auth-feat-icon">📦</div>
+          <div class="auth-feat-text">
+            <strong>স্টক ব্যবস্থাপনা</strong>
+            <span>কম স্টক হলে সাথে সাথে জানুন</span>
+          </div>
+        </div>
+        <div class="auth-feat">
+          <div class="auth-feat-icon">🔒</div>
+          <div class="auth-feat-text">
+            <strong>সম্পূর্ণ নিরাপদ</strong>
+            <span>আপনার ডেটা সুরক্ষিত</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form -->
+  <div class="auth-form-side">
+    <div class="auth-box">
+      <div class="auth-box-head">
+        <h2>স্বাগতম 👋</h2>
+        <p>আপনার অ্যাকাউন্টে লগইন করুন</p>
+      </div>
+
+      <div class="form-row">
+        <label class="form-lbl">ফোন নম্বর</label>
+        <input class="form-inp" type="tel" id="phone" placeholder="01XXXXXXXXX" autocomplete="tel">
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">পাসওয়ার্ড</label>
+        <input class="form-inp" type="password" id="pass" placeholder="পাসওয়ার্ড দিন" autocomplete="current-password">
+      </div>
+
+      <button class="btn btn-primary" id="login-btn" onclick="doLogin()" style="margin-top:6px;">
+        লগইন করুন
+      </button>
+
+      <div class="auth-switch">
+        নতুন অ্যাকাউন্ট নেই? <a href="register.html">রেজিস্ট্রেশন করুন</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+<script>
+if (getToken()) location.href = 'dashboard.html';
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+async function doLogin() {
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> লগইন হচ্ছে...';
+  try {
+    const d = await apiFetch('POST', '/api/auth/login', {
+      phone: document.getElementById('phone').value,
+      password: document.getElementById('pass').value
+    });
+    if (!d) return;
+    setToken(d.access_token);
+    location.href = 'dashboard.html';
+  } catch(e) {
+    toast(e.message, 'error');
+    btn.disabled = false;
+    btn.innerHTML = 'লগইন করুন';
+  }
+}
+</script>
+<div class="footer-credit" style="left:0;">
+  Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
+  <a href="mailto:shojeb.ruetete18@gmail.com">shojeb.ruetete18@gmail.com</a>
+</div>
 </body>
 </html>

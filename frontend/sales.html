@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316a34a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='white'>$</text></svg>">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বিক্রয় ইতিহাস — BanglaPosAI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">🛒</div>
+      <div class="sb-logo-text"><div class="t1">BanglaPosAI</div><div class="t2">স্মার্ট দোকান ব্যবস্থাপনা</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section-label">মেনু</div>
+      <a class="nav-link" href="dashboard.html" data-page="dashboard.html"><span class="ni">📊</span><span class="nb">ড্যাশবোর্ড</span></a>
+      <a class="nav-link" href="products.html"  data-page="products.html"><span class="ni">📦</span><span class="nb">পণ্য তালিকা</span></a>
+      <a class="nav-link" href="new-sale.html"  data-page="new-sale.html"><span class="ni">🛍️</span><span class="nb">নতুন বিক্রয়</span></a>
+      <a class="nav-link" href="sales.html"     data-page="sales.html"><span class="ni">📋</span><span class="nb">বিক্রয় ইতিহাস</span></a>
+      <a class="nav-link" href="reports.html"   data-page="reports.html"><span class="ni">📈</span><span class="nb">রিপোর্ট</span></a>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user" id="sidebar-user"><div class="sb-avatar">?</div><div><div class="sb-uname">লোড হচ্ছে...</div></div></div>
+      <button class="nav-link" onclick="logout()" style="color:rgba(255,100,100,.7);"><span class="ni">🚪</span><span class="nb">লগআউট</span></button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <div class="topbar">
+      <span class="topbar-title">বিক্রয় ইতিহাস</span>
+      <span class="topbar-sub" id="sale-count"></span>
+      <div class="topbar-actions">
+        <a href="new-sale.html" class="btn btn-primary btn-sm">+ নতুন বিক্রয়</a>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>রসিদ নং</th>
+                <th>তারিখ ও সময়</th>
+                <th>পণ্যসমূহ</th>
+                <th>মোট টাকা</th>
+                <th>রসিদ</th>
+              </tr>
+            </thead>
+            <tbody id="sales-body">
+              <tr><td colspan="5" class="text-center" style="padding:30px;color:#9ca3af;">লোড হচ্ছে...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+requireAuth();
+setActiveNav('sales.html');
+loadSidebarUser();
+
+async function load() {
+  const sales = await apiFetch('GET', '/api/sales') || [];
+  const tb = document.getElementById('sales-body');
+  const cnt = document.getElementById('sale-count');
+
+  cnt.textContent = `মোট ${sales.length} টি বিক্রয়`;
+
+  if (!sales.length) {
+    tb.innerHTML = '<tr><td colspan="5"><div class="empty-box"><div class="eic">📋</div><p>কোনো বিক্রয় নেই</p></div></td></tr>';
+    return;
+  }
+
+  tb.innerHTML = sales.map(s => {
+    const items = s.items?.map(i => i.product?.name || '').filter(Boolean).join(', ') || '—';
+    return `<tr>
+      <td><span class="badge badge-gray">#${s.id}</span></td>
+      <td class="text-sm text-muted">${timeAgo(s.created_at)}</td>
+      <td class="text-sm" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${items}">${items}</td>
+      <td class="fw7 text-green">${taka(s.total_amount)}</td>
+      <td>
+      <button class="btn btn-outline btn-xs" onclick="getReceipt(${s.id})">🧾 রসিদ</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+load();
+async function getReceipt(id) {
+  const res = await fetch(`${API}/api/sales/${id}/receipt`, {
+    headers: { Authorization: `Bearer ${getToken()}` }
+  });
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+}
+</script>
+<div class="footer-credit">
+  Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
+  <a href="mailto:shojeb.ruetete18@gmail.com">shojeb.ruetete18@gmail.com</a>
+</div>
+</body>
+</html>
