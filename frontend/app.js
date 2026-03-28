@@ -1,4 +1,4 @@
-const API = 'http://localhost:8000';
+const API = 'https://banglaposai.onrender.com';
 
 const getToken = () => localStorage.getItem('bpos_token');
 const setToken = t => localStorage.setItem('bpos_token', t);
