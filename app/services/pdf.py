@@ -1,178 +1,107 @@
-from reportlab.pdfgen import canvas
-from reportlab.lib.units import mm
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.pdfbase.pdfmetrics import stringWidth
+from fpdf import FPDF
 from io import BytesIO
 import os
 
-# ── Font Setup ──
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONT_PATH = os.path.join(BASE_DIR, "fonts", "NotoSansBengali-Regular.ttf")
+FONT_PATH = os.path.join(BASE_DIR, "fonts", "kalpurush.ttf")
 
-pdfmetrics.registerFont(TTFont("Bangla", FONT_PATH))
+class PDF(FPDF):
+    def __init__(self):
+        super().__init__()
+        self.add_font("Kalpurush", fname=FONT_PATH)
+        self.set_font("Kalpurush", size=10)
+        self.set_margins(4, 4, 4)
+        self.set_auto_page_break(auto=True, margin=4)
 
+    def divider(self):
+        self.set_draw_color(0, 0, 0)
+        self.line(self.get_x(), self.get_y(), self.get_x() + 72, self.get_y())
+        self.ln(2)
 
-# ── Smart Bengali Wrap ──
-def wrap_text(text, font, size, max_width):
-    words = text.split()
-    lines = []
-    current = ""
-
-    for word in words:
-        test = current + (" " if current else "") + word
-        if stringWidth(test, font, size) <= max_width:
-            current = test
-        else:
-            if current:
-                lines.append(current)
-            current = word
-
-    if current:
-        lines.append(current)
-
-    return lines
+    def row(self, text, size=10, align="L", bold=False):
+        self.set_font_size(size)
+        self.multi_cell(72, size * 0.5, text, align=align)
+        self.ln(1)
 
 
-# ── Receipt ──
-def generate_receipt(sale, owner_name, shop_name):
-    buffer = BytesIO()
+def generate_receipt(sale, owner_name: str, shop_name: str) -> BytesIO:
+    pdf = PDF()
+    pdf.add_page(format=(80, 200))
+    pdf.set_text_shaping(True)
 
-    W = 80 * mm
-    LEFT = 8
+    pdf.row(shop_name, size=13, align="C")
+    pdf.row(f"মালিক: {owner_name}", size=9, align="C")
+    pdf.divider()
+    pdf.row(f"রসিদ নং: #{sale.id}", size=9)
+    pdf.row(f"তারিখ: {sale.created_at.strftime('%d/%m/%Y %H:%M')}", size=9)
+    pdf.divider()
+    pdf.row("পণ্য          পরিমাণ     মূল্য", size=9)
+    pdf.divider()
 
-    base_height = 150 * mm
-    item_height = len(sale.items) * 14 * mm
-    H = base_height + item_height
-
-    c = canvas.Canvas(buffer, pagesize=(W, H))
-
-    # Header
-    c.setFont("Bangla", 14)
-    c.drawCentredString(W / 2, H - 20, shop_name)
-
-    c.setFont("Bangla", 9)
-    c.drawCentredString(W / 2, H - 34, f"মালিক: {owner_name}")
-
-    c.line(LEFT, H - 42, W - LEFT, H - 42)
-
-    # Info
-    c.setFont("Bangla", 9)
-    c.drawString(LEFT, H - 56, f"রসিদ নং: #{sale.id}")
-    c.drawString(LEFT, H - 70, f"তারিখ: {sale.created_at.strftime('%d/%m/%Y %H:%M')}")
-
-    c.line(LEFT, H - 78, W - LEFT, H - 78)
-
-    # Columns (FIXED POSITION ✅)
-    c.setFont("Bangla", 9)
-    c.drawString(LEFT, H - 90, "পণ্য")
-    c.drawString(90, H - 90, "পরিমাণ")
-    c.drawString(130, H - 90, "মূল্য")
-
-    c.line(LEFT, H - 96, W - LEFT, H - 96)
-
-    # Items
-    y = H - 110
     for item in sale.items:
-        c.drawString(LEFT, y, item.product.name[:15])
-        c.drawString(90, y, str(item.quantity))
-        c.drawString(130, y, f"\u09f3{float(item.unit_price) * item.quantity:.0f}")
-        y -= 16
+        total = float(item.unit_price) * item.quantity
+        pdf.row(f"{item.product.name}   {item.quantity}   ৳{total:.0f}", size=9)
 
-    # Total
-    c.line(LEFT, y - 4, W - LEFT, y - 4)
+    pdf.divider()
+    pdf.row(f"মোট: ৳{float(sale.total_amount):.0f}", size=11, align="R")
+    pdf.divider()
+    pdf.row("ধন্যবাদ! আবার আসবেন", size=9, align="C")
 
-    c.setFont("Bangla", 10)
-    c.drawString(80, y - 18, "মোট:")
-    c.drawString(130, y - 18, f"\u09f3{float(sale.total_amount):.0f}")
-
-    # Footer
-    c.line(LEFT, y - 26, W - LEFT, y - 26)
-    c.setFont("Bangla", 9)
-    c.drawCentredString(W / 2, y - 40, "ধন্যবাদ! আবার আসবেন")
-
-    c.save()
+    buffer = BytesIO()
+    pdf.output(buffer)
     buffer.seek(0)
     return buffer
 
 
-# ── Report (Shared Logic) ──
-def draw_report(c, report, W, H, shop_name, owner_name, title):
-    LEFT = 8
+def generate_daily_report_pdf(report, shop_name: str, owner_name: str) -> BytesIO:
+    pdf = PDF()
+    pdf.add_page(format=(80, 250))
+    pdf.set_text_shaping(True)
 
-    c.setFont("Bangla", 14)
-    c.drawCentredString(W / 2, H - 20, shop_name)
-
-    c.setFont("Bangla", 9)
-    c.drawCentredString(W / 2, H - 34, f"মালিক: {owner_name}")
-
-    c.line(LEFT, H - 42, W - LEFT, H - 42)
-
-    # Title
-    c.setFont("Bangla", 10)
-    c.drawCentredString(W / 2, H - 56, title)
-
-    c.line(LEFT, H - 64, W - LEFT, H - 64)
-
-    # Summary
-    c.setFont("Bangla", 9)
-    c.drawString(LEFT, H - 78, f"মোট লেনদেন: {report.total_sales} টি")
-    c.drawString(LEFT, H - 92, f"মোট আয়: \u09f3{report.total_revenue:.0f}")
-    c.drawString(LEFT, H - 106, f"মোট লাভ: \u09f3{report.total_profit:.0f}")
-
-    c.line(LEFT, H - 114, W - LEFT, H - 114)
-
-    # Products
-    c.drawString(LEFT, H - 128, "সেরা পণ্য:")
-
-    y = H - 142
+    pdf.row(shop_name, size=13, align="C")
+    pdf.row(f"মালিক: {owner_name}", size=9, align="C")
+    pdf.divider()
+    pdf.row(f"দৈনিক রিপোর্ট — {report.date}", size=10, align="C")
+    pdf.divider()
+    pdf.row(f"মোট লেনদেন: {report.total_sales} টি", size=9)
+    pdf.row(f"মোট আয়: ৳{report.total_revenue:.0f}", size=9)
+    pdf.row(f"মোট লাভ: ৳{report.total_profit:.0f}", size=9)
+    pdf.divider()
+    pdf.row("সেরা পণ্য:", size=9)
     for i, p in enumerate(report.top_products, 1):
-        c.drawString(LEFT + 5, y, f"• {p}")
-        y -= 16
+        pdf.row(f"{i}. {p}", size=9)
+    pdf.divider()
+    pdf.row("AI বিশ্লেষণ:", size=9)
+    pdf.row(report.ai_insight, size=9)
 
-    c.line(LEFT, y - 4, W - LEFT, y - 4)
-
-    # AI Insight
-    c.drawString(LEFT, y - 18, "AI বিশ্লেষণ:")
-
-    y -= 32
-
-    lines = wrap_text(report.ai_insight, "Bangla", 9, W - 16)
-
-    for line in lines:
-        c.drawString(LEFT, y, line)
-        y -= 16
-
-
-# ── Custom Report ──
-def generate_custom_period_report_pdf(report, shop_name, owner_name):
     buffer = BytesIO()
-
-    W = 80 * mm
-    H = 200 * mm + len(report.top_products) * 12 * mm
-
-    c = canvas.Canvas(buffer, pagesize=(W, H))
-
-    title = f"রিপোর্ট — {report.start_date} থেকে {report.end_date}"
-    draw_report(c, report, W, H, shop_name, owner_name, title)
-
-    c.save()
+    pdf.output(buffer)
     buffer.seek(0)
     return buffer
 
 
-# ── Daily Report ──
-def generate_daily_report_pdf(report, shop_name, owner_name):
+def generate_custom_period_report_pdf(report, shop_name: str, owner_name: str) -> BytesIO:
+    pdf = PDF()
+    pdf.add_page(format=(80, 250))
+    pdf.set_text_shaping(True)
+
+    pdf.row(shop_name, size=13, align="C")
+    pdf.row(f"মালিক: {owner_name}", size=9, align="C")
+    pdf.divider()
+    pdf.row(f"রিপোর্ট — {report.start_date} থেকে {report.end_date}", size=10, align="C")
+    pdf.divider()
+    pdf.row(f"মোট লেনদেন: {report.total_sales} টি", size=9)
+    pdf.row(f"মোট আয়: ৳{report.total_revenue:.0f}", size=9)
+    pdf.row(f"মোট লাভ: ৳{report.total_profit:.0f}", size=9)
+    pdf.divider()
+    pdf.row("সেরা পণ্য:", size=9)
+    for i, p in enumerate(report.top_products, 1):
+        pdf.row(f"{i}. {p}", size=9)
+    pdf.divider()
+    pdf.row("AI বিশ্লেষণ:", size=9)
+    pdf.row(report.ai_insight, size=9)
+
     buffer = BytesIO()
-
-    W = 80 * mm
-    H = 180 * mm + len(report.top_products) * 12 * mm
-
-    c = canvas.Canvas(buffer, pagesize=(W, H))
-
-    title = f"দৈনিক রিপোর্ট — {report.date}"
-    draw_report(c, report, W, H, shop_name, owner_name, title)
-
-    c.save()
+    pdf.output(buffer)
     buffer.seek(0)
     return buffer

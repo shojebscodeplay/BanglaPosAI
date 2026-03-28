@@ -5,7 +5,7 @@ from app.repositories.user import UserRepository
 from app.services.auth import AuthService
 from app.schemas.user import RegisterRequest, LoginRequest, TokenResponse, UserResponse
 from app.dependencies import get_current_user
-
+from datetime import datetime
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
 @router.post("/register", response_model=UserResponse)
@@ -30,3 +30,18 @@ async def login(
 async def me(current_user = Depends(get_current_user)):
     return current_user
 
+@router.post("/activate/{phone}")
+async def activate_subscription(
+    phone: str,
+    db: AsyncSession = Depends(get_db)
+):
+    repo = UserRepository(db)
+    user = await repo.get_by_phone(phone)
+    if not user:
+        from app.core.exceptions import NotFound
+        raise NotFound("User")
+    
+    from datetime import timedelta
+    user.sub_ends = datetime.utcnow() + timedelta(days=30)
+    await db.commit()
+    return {"message": f"{user.owner_name} এর subscription 30 দিন activate হয়েছে।"}

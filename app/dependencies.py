@@ -24,4 +24,14 @@ async def get_current_user(
     
     repo = UserRepository(db)
     service = AuthService(repo)
-    return await service.get_current_user(user_id)
+    user = await service.get_current_user(user_id)
+
+    from datetime import datetime
+    from app.core.exceptions import SubscriptionExpired
+    now = datetime.utcnow()
+    trial_ok = user.trial_ends and user.trial_ends > now
+    sub_ok = user.sub_ends and user.sub_ends > now
+    if not trial_ok and not sub_ok:
+        raise SubscriptionExpired()
+
+    return user

@@ -31,3 +31,4 @@ class BusinessError(BanglaPosAIException):
             message=message,
             code=status.HTTP_400_BAD_REQUEST
         )
+        

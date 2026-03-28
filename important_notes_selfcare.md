@@ -75,3 +75,54 @@ Model → Schema → Repository → Service → Router
 
 ### 🎯 কাল কী করব:
 - Sales Module বানাবো
+
+# Bangla PDF Font Fix — BanglaPosAI
+
+## সমস্যা
+ReportLab, WeasyPrint, xhtml2pdf দিয়ে Bangla যুক্তাক্ষর 
+ভেঙে যাচ্ছিল। Windows এ GTK dependency error আসছিল।
+
+## সমাধান
+**fpdf2 + uharfbuzz** ব্যবহার করা হয়েছে।
+
+### কেন এই combination?
+- `fpdf2` — Indic script support আছে, Windows এ 
+  extra dependency ছাড়াই কাজ করে
+- `uharfbuzz` — HarfBuzz text shaping engine এর 
+  Python binding, যুক্তাক্ষর সঠিকভাবে render করে
+- `set_text_shaping(True)` — এই একটা line দিলেই 
+  Bangla সুন্দরভাবে আসে
+
+### Install
+```bash
+uv add fpdf2
+uv add uharfbuzz==0.39.0
+```
+
+### Font
+- **Kalpurush** font ব্যবহার করা হয়েছে
+- Download: https://omicronlab.com/bangla-fonts.html
+- Location: `app/fonts/kalpurush.ttf`
+
+### Key Code Pattern
+```python
+from fpdf import FPDF
+
+class PDF(FPDF):
+    def __init__(self):
+        super().__init__()
+        self.add_font("Kalpurush", fname=FONT_PATH)
+        self.set_font("Kalpurush", size=10)
+
+pdf = PDF()
+pdf.add_page(format=(80, 250))
+pdf.set_text_shaping(True)  # এই line টাই magic
+```
+
+### যা কাজ করেনি
+| Library | সমস্যা |
+|---|---|
+| ReportLab | যুক্তাক্ষর ভাঙে |
+| WeasyPrint | Windows এ GTK error |
+| xhtml2pdf | Font path temp folder error |
+| fpdf2 (uharfbuzz ছাড়া) | HarfBuzz not found error |
