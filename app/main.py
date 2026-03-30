@@ -7,6 +7,8 @@ from app.api.products import router as product_router
 from app.api.reports import router as report_router
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+import os
 
 
 app = FastAPI(
@@ -40,7 +42,10 @@ async def root():
         "status": "চালু আছে ✅",
         "version": "1.0.0"
     }
-
+@app.get("/google58e0922136d94583.html")
+async def google_verify():
+    file_path = os.path.join(os.path.dirname(__file__), "google58e0922136d94583.html")
+    return FileResponse(file_path)
 @app.get("/health")
 async def health():
     return {"status": "healthy"}
