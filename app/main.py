@@ -50,7 +50,6 @@ async def health():
     return {"status": "healthy"}
 
 
-
 @app.get("/sitemap.xml")
 async def sitemap():
     content = """<?xml version="1.0" encoding="UTF-8"?>
@@ -61,11 +60,30 @@ async def sitemap():
   </url>
   <url>
     <loc>https://banglaposai.onrender.com/frontend/login.html</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://banglaposai.onrender.com/frontend/dashboard.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://banglaposai.onrender.com/frontend/new-sale.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://banglaposai.onrender.com/frontend/products.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://banglaposai.onrender.com/frontend/reports.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://banglaposai.onrender.com/frontend/sales.html</loc>
     <priority>0.8</priority>
   </url>
 </urlset>"""
     return Response(content=content, media_type="application/xml")
-
 @app.get("/robots.txt", response_class=PlainTextResponse)
 async def robots():
     return """User-agent: *
