@@ -7,9 +7,8 @@ from app.api.products import router as product_router
 from app.api.reports import router as report_router
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response, PlainTextResponse
 import os
-
 
 app = FastAPI(
     title="BanglaPosAI",
@@ -49,3 +48,26 @@ async def google_verify():
 @app.get("/health")
 async def health():
     return {"status": "healthy"}
+
+
+
+@app.get("/sitemap.xml")
+async def sitemap():
+    content = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://banglaposai.onrender.com/frontend/register.html</loc>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://banglaposai.onrender.com/frontend/login.html</loc>
+    <priority>0.8</priority>
+  </url>
+</urlset>"""
+    return Response(content=content, media_type="application/xml")
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+async def robots():
+    return """User-agent: *
+Allow: /
+Sitemap: https://banglaposai.onrender.com/sitemap.xml"""
