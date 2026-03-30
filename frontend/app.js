@@ -8,16 +8,33 @@ async function apiFetch(method, path, body = null) {
   const headers = { 'Content-Type': 'application/json' };
   const token = getToken();
   if (token) headers['Authorization'] = `Bearer ${token}`;
+
   const res = await fetch(API + path, {
-    method, headers,
+    method,
+    headers,
     body: body ? JSON.stringify(body) : null
   });
-  if (res.status === 401) { logout(); return null; }
-  if (res.status === 403) {
-    toast('আপনার সাবস্ক্রিপশন শেষ হয়েছে।', 'error'); return null;
+
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    data = {};
   }
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.detail || 'কিছু একটা সমস্যা হয়েছে।');
+
+  if (res.status === 401) {
+    throw new Error(data.detail || 'ফোন বা পাসওয়ার্ড ভুল');
+  }
+
+  if (res.status === 403) {
+    toast('আপনার সাবস্ক্রিপশন শেষ হয়েছে।', 'error');
+    return null;
+  }
+
+  if (!res.ok) {
+    throw new Error(data.detail || 'কিছু একটা সমস্যা হয়েছে।');
+  }
+
   return data;
 }
 
