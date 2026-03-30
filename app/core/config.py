@@ -15,7 +15,6 @@ class Settings(BaseSettings):
     @property
     def async_database_url(self) -> str:
         return self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://").replace("?pgbouncer=true", "")
-
     class Config:
         env_file = ".env"
 

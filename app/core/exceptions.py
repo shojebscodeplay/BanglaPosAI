@@ -32,3 +32,16 @@ class BusinessError(BanglaPosAIException):
             code=status.HTTP_400_BAD_REQUEST
         )
         
+class InvalidCredentials(BanglaPosAIException):
+    def __init__(self):
+        super().__init__(
+            message="ফোন নম্বর বা পাসওয়ার্ড সঠিক নয়।",
+            code=status.HTTP_401_UNAUTHORIZED
+        )
+
+class UserNotFound(BanglaPosAIException):
+    def __init__(self):
+        super().__init__(
+            message="এই ফোন নম্বরে কোনো account নেই। প্রথমে register করুন।",
+            code=status.HTTP_404_NOT_FOUND
+        )

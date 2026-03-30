@@ -2,7 +2,7 @@ from datetime import datetime
 from app.repositories.user import UserRepository
 from app.schemas.user import RegisterRequest, LoginRequest, TokenResponse
 from app.core.security import verify_password, create_access_token
-from app.core.exceptions import BusinessError, Unauthorized, SubscriptionExpired
+from app.core.exceptions import BusinessError, Unauthorized, SubscriptionExpired, InvalidCredentials, UserNotFound
 
 class AuthService:
 
@@ -22,12 +22,10 @@ class AuthService:
         # User আছে কিনা check
         user = await self.repo.get_by_phone(data.phone)
         if not user:
-            raise Unauthorized()
-        
-        # Password check
+            raise UserNotFound()        # আগে Unauthorized ছিল
+
         if not verify_password(data.password, user.password_hash):
-            raise Unauthorized()
-        
+            raise InvalidCredentials()
         # Subscription check
         now = datetime.utcnow()
         trial_ok = user.trial_ends and user.trial_ends > now
