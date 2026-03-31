@@ -15,7 +15,8 @@ class ProductRepository:
             buying_price=data.buying_price,
             selling_price=data.selling_price,
             stock=data.stock,
-            profit_margin=profit_margin
+            profit_margin=profit_margin,
+            unit=data.unit
         )
         self.db.add(product)
         await self.db.commit()
@@ -45,6 +46,8 @@ class ProductRepository:
             product.selling_price = data.selling_price
         if data.stock is not None:
             product.stock = data.stock
+        if data.unit is not None:   # ← ADD
+            product.unit = data.unit
         await self.db.commit()
         await self.db.refresh(product)
         return product

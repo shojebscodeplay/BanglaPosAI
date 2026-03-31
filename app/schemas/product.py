@@ -5,11 +5,12 @@ class ProductCreate(BaseModel):
     name: str
     buying_price: float
     selling_price: float
-    stock: int = 0
-
+    stock: float = 0.0
+    unit: Optional[str] = "টি"
     @field_validator('selling_price')
-    def selling_must_be_higher(cls, v, values):
-        if 'buying_price' in values.data and v <= values.data['buying_price']:
+    def selling_must_be_higher(cls, v, info):
+        buying_price = info.data.get('buying_price')
+        if buying_price is not None and v <= buying_price:
             raise ValueError('বিক্রির দাম কেনার দামের বেশি হতে হবে')
         return v
     
@@ -17,14 +18,16 @@ class ProductUpdate(BaseModel):
     name: Optional[str] = None
     buying_price: Optional[float] = None
     selling_price: Optional[float] = None
-    stock: Optional[int] = None
+    stock: Optional[float] = None
+    unit: Optional[str] = None
     
 class ProductResponse(BaseModel):
     id: int
     name : str
     selling_price :float
-    stock : int
+    stock : float
     profit_margin : float
+    unit: str = "টি"
     
     class Config:
         from_attributes = True

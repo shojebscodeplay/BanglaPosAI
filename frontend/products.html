@@ -30,11 +30,12 @@
 
   <div class="main-area">
     <div class="topbar">
+      <button id="menu-btn" class="btn-icon">☰</button>
       <span class="topbar-title">পণ্য তালিকা</span>
       <div class="topbar-actions">
         <div class="search-wrap">
           <span class="si">🔍</span>
-          <input class="form-inp" id="search" placeholder="পণ্য খুঁজুন..." style="width:220px;" oninput="filterProducts()">
+          <input class="form-inp" id="search" placeholder="পণ্য খুঁজুন..." style="width:180px;" oninput="filterProducts()">
         </div>
         <button class="btn btn-primary btn-sm" onclick="openModal('add-modal')">+ নতুন পণ্য</button>
       </div>
@@ -47,9 +48,9 @@
             <thead>
               <tr>
                 <th>পণ্যের নাম</th>
-                <th>ক্রয়মূল্য</th>
+                <th class="col-cost">ক্রয়মূল্য</th>
                 <th>বিক্রয়মূল্য</th>
-                <th>লাভ/পণ্য</th>
+                <th class="col-profit">লাভ/পণ্য</th>
                 <th>স্টক</th>
                 <th>অ্যাকশন</th>
               </tr>
@@ -72,12 +73,39 @@
       <button class="btn-icon" onclick="closeModal('add-modal')">✕</button>
     </div>
     <div class="modal-body">
-      <div class="form-row"><label class="form-lbl">পণ্যের নাম</label><input class="form-inp" id="a-name" placeholder="পণ্যের নাম লিখুন"></div>
-      <div class="g2">
-        <div class="form-row"><label class="form-lbl">ক্রয়মূল্য (৳)</label><input class="form-inp" type="number" id="a-cost" placeholder="০" min="0"></div>
-        <div class="form-row"><label class="form-lbl">বিক্রয়মূল্য (৳)</label><input class="form-inp" type="number" id="a-sell" placeholder="০" min="0"></div>
+      <div class="form-row">
+        <label class="form-lbl">পণ্যের নাম</label>
+        <input class="form-inp" id="a-name" placeholder="পণ্যের নাম লিখুন">
       </div>
-      <div class="form-row"><label class="form-lbl">স্টক পরিমাণ</label><input class="form-inp" type="number" id="a-stock" placeholder="০" min="0"></div>
+      <div class="g2">
+        <div class="form-row">
+          <label class="form-lbl">ক্রয়মূল্য (৳)</label>
+          <input class="form-inp" type="number" id="a-cost" placeholder="০" min="0" step="0.01">
+        </div>
+        <div class="form-row">
+          <label class="form-lbl">বিক্রয়মূল্য (৳)</label>
+          <input class="form-inp" type="number" id="a-sell" placeholder="০" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="g2">
+        <div class="form-row">
+          <label class="form-lbl">স্টক পরিমাণ</label>
+          <input class="form-inp" type="number" id="a-stock" placeholder="০" min="0" step="0.01">
+        </div>
+        <div class="form-row">
+          <label class="form-lbl">একক (Unit)</label>
+          <select class="form-inp" id="a-unit">
+            <option value="টি">টি (পিস)</option>
+            <option value="কেজি">কেজি</option>
+            <option value="গ্রাম">গ্রাম</option>
+            <option value="লিটার">লিটার</option>
+            <option value="মিলি">মিলি</option>
+            <option value="ডজন">ডজন</option>
+            <option value="প্যাকেট">প্যাকেট</option>
+            <option value="বস্তা">বস্তা</option>
+          </select>
+        </div>
+      </div>
     </div>
     <div class="modal-ft">
       <button class="btn btn-outline" onclick="closeModal('add-modal')">বাতিল</button>
@@ -95,12 +123,39 @@
     </div>
     <div class="modal-body">
       <input type="hidden" id="e-id">
-      <div class="form-row"><label class="form-lbl">পণ্যের নাম</label><input class="form-inp" id="e-name"></div>
-      <div class="g2">
-        <div class="form-row"><label class="form-lbl">ক্রয়মূল্য (৳)</label><input class="form-inp" type="number" id="e-cost"></div>
-        <div class="form-row"><label class="form-lbl">বিক্রয়মূল্য (৳)</label><input class="form-inp" type="number" id="e-sell"></div>
+      <div class="form-row">
+        <label class="form-lbl">পণ্যের নাম</label>
+        <input class="form-inp" id="e-name">
       </div>
-      <div class="form-row"><label class="form-lbl">স্টক পরিমাণ</label><input class="form-inp" type="number" id="e-stock"></div>
+      <div class="g2">
+        <div class="form-row">
+          <label class="form-lbl">ক্রয়মূল্য (৳)</label>
+          <input class="form-inp" type="number" id="e-cost" step="0.01">
+        </div>
+        <div class="form-row">
+          <label class="form-lbl">বিক্রয়মূল্য (৳)</label>
+          <input class="form-inp" type="number" id="e-sell" step="0.01">
+        </div>
+      </div>
+      <div class="g2">
+        <div class="form-row">
+          <label class="form-lbl">স্টক পরিমাণ</label>
+          <input class="form-inp" type="number" id="e-stock" step="0.01">
+        </div>
+        <div class="form-row">
+          <label class="form-lbl">একক (Unit)</label>
+          <select class="form-inp" id="e-unit">
+            <option value="টি">টি (পিস)</option>
+            <option value="কেজি">কেজি</option>
+            <option value="গ্রাম">গ্রাম</option>
+            <option value="লিটার">লিটার</option>
+            <option value="মিলি">মিলি</option>
+            <option value="ডজন">ডজন</option>
+            <option value="প্যাকেট">প্যাকেট</option>
+            <option value="বস্তা">বস্তা</option>
+          </select>
+        </div>
+      </div>
     </div>
     <div class="modal-ft">
       <button class="btn btn-outline" onclick="closeModal('edit-modal')">বাতিল</button>
@@ -122,6 +177,12 @@ async function load() {
   render(all);
 }
 
+function stockDisplay(stock, unit) {
+  const s = parseFloat(stock) || 0;
+  const display = Number.isInteger(s) ? s : s.toFixed(2);
+  return `${display} ${unit || 'টি'}`;
+}
+
 function render(list) {
   const tb = document.getElementById('prod-body');
   if (!list.length) {
@@ -130,13 +191,14 @@ function render(list) {
   }
   tb.innerHTML = list.map(p => {
     const profit = p.selling_price - p.buying_price;
-    const stockBadge = p.stock === 0 ? 'badge-red' : p.stock <= 5 ? 'badge-amber' : 'badge-green';
+    const stock  = parseFloat(p.stock) || 0;
+    const stockBadge = stock === 0 ? 'badge-red' : stock <= 5 ? 'badge-amber' : 'badge-green';
     return `<tr>
       <td class="fw6">${p.name}</td>
-      <td>${taka(p.buying_price)}</td>
+      <td class="col-cost">${taka(p.buying_price)}</td>
       <td class="fw6 text-green">${taka(p.selling_price)}</td>
-      <td><span class="badge badge-blue">+${taka(profit)}</span></td>
-      <td><span class="badge ${stockBadge}">${p.stock} টি</span></td>
+      <td class="col-profit"><span class="badge badge-blue">+${taka(profit)}</span></td>
+      <td><span class="badge ${stockBadge}">${p.stock} ${p.unit || 'টি'}</span></td>
       <td style="display:flex;gap:6px;">
         <button class="btn btn-outline btn-xs" onclick="openEdit(${p.id})">✏️ সম্পাদনা</button>
         <button class="btn btn-danger btn-xs" onclick="delProduct(${p.id})">🗑️</button>
@@ -155,14 +217,16 @@ async function addProduct() {
   btn.disabled = true; btn.innerHTML = '<div class="spin"></div>';
   try {
     await apiFetch('POST', '/api/products', {
-      name: document.getElementById('a-name').value,
-      buying_price: parseFloat(document.getElementById('a-cost').value) || 0,
-      selling_price: parseFloat(document.getElementById('a-sell').value) || 0,
-      stock: parseInt(document.getElementById('a-stock').value) || 0,
+      name:          document.getElementById('a-name').value,
+      buying_price:  parseFloat(document.getElementById('a-cost').value)  || 0,
+      selling_price: parseFloat(document.getElementById('a-sell').value)  || 0,
+      stock:         parseFloat(document.getElementById('a-stock').value) || 0,
+      unit:          document.getElementById('a-unit').value,
     });
     toast('পণ্য যোগ হয়েছে!');
     closeModal('add-modal');
     ['a-name','a-cost','a-sell','a-stock'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('a-unit').value = 'টি';
     load();
   } catch(e) { toast(e.message, 'error'); }
   btn.disabled = false; btn.innerHTML = 'যোগ করুন';
@@ -176,6 +240,7 @@ function openEdit(id) {
   document.getElementById('e-cost').value  = p.buying_price;
   document.getElementById('e-sell').value  = p.selling_price;
   document.getElementById('e-stock').value = p.stock;
+  document.getElementById('e-unit').value  = p.unit || 'টি';
   openModal('edit-modal');
 }
 
@@ -183,10 +248,11 @@ async function updateProduct() {
   const id = document.getElementById('e-id').value;
   try {
     await apiFetch('PUT', `/api/products/${id}`, {
-      name: document.getElementById('e-name').value,
-      buying_price: parseFloat(document.getElementById('e-cost').value),
+      name:          document.getElementById('e-name').value,
+      buying_price:  parseFloat(document.getElementById('e-cost').value),
       selling_price: parseFloat(document.getElementById('e-sell').value),
-      stock: parseInt(document.getElementById('e-stock').value),
+      stock:         parseFloat(document.getElementById('e-stock').value),
+      unit:          document.getElementById('e-unit').value,
     });
     toast('পণ্য আপডেট হয়েছে!');
     closeModal('edit-modal');

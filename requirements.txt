@@ -24,3 +24,4 @@ starlette==0.52.1
 typing-extensions==4.15.0
 uharfbuzz==0.39.0
 uvicorn==0.34.0
+alembic>=1.10.0

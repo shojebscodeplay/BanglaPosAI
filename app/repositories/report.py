@@ -26,8 +26,9 @@ async def generate_daily_report(db: AsyncSession, user_id: int):
     
     for sale in sales:
         for item in sale.items:
-            total_revenue += float(item.quantity * item.unit_price)
-            total_profit += float((item.product.selling_price - item.product.buying_price) * item.quantity)
+            total_revenue += float(item.quantity) * float(item.unit_price)            
+            current_item_profit = (float(item.unit_price) - float(item.product.buying_price)) * float(item.quantity)
+            total_profit += current_item_profit
             name = item.product.name
             product_count[name] = product_count.get(name, 0) + item.quantity
     
@@ -61,8 +62,9 @@ async def generate_custom_period_report(db: AsyncSession,user_id: int, start_dat
     product_count = {}
     for sale in sales:
         for item in sale.items:
-            total_revenue += float(item.quantity * item.unit_price)
-            total_profit += float((item.product.selling_price - item.product.buying_price) * item.quantity)
+            total_revenue += float(item.quantity) * float(item.unit_price)            
+            current_item_profit = (float(item.unit_price) - float(item.product.buying_price)) * float(item.quantity)
+            total_profit += current_item_profit
             name = item.product.name
             product_count[name] = product_count.get(name, 0) + item.quantity
     

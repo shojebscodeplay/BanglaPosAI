@@ -39,7 +39,7 @@ def generate_receipt(sale, owner_name: str, shop_name: str) -> BytesIO:
     pdf.divider()
 
     for item in sale.items:
-        total = float(item.unit_price) * item.quantity
+        total = float(item.unit_price) * float(item.quantity)
         pdf.row(f"{item.product.name}   {item.quantity}   ৳{total:.0f}", size=9)
 
     pdf.divider()
@@ -78,7 +78,6 @@ def generate_daily_report_pdf(report, shop_name: str, owner_name: str) -> BytesI
     pdf.output(buffer)
     buffer.seek(0)
     return buffer
-
 
 def generate_custom_period_report_pdf(report, shop_name: str, owner_name: str) -> BytesIO:
     pdf = PDF()

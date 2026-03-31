@@ -22,7 +22,7 @@ async def create_sale(db: AsyncSession, user_id: int, sale_data: SaleCreate):
                 status_code=400, 
                 detail=f"'{product.name}' এর পর্যাপ্ত স্টক নেই। বর্তমান স্টক: {product.stock}"
             )
-        total += item.quantity * product.selling_price
+        total += float(item.quantity) * float(product.selling_price)
         product.stock -= item.quantity
 
         sale_items.append(SaleItem(
@@ -59,6 +59,5 @@ async def get_sale_by_id(db: AsyncSession, sale_id: int, user_id: int):
     result = await db.execute(
         select(Sale)
         .options(selectinload(Sale.items).selectinload(SaleItem.product))
-        .where(Sale.id== sale_id, Sale.created_by == user_id )
-    )
+        .where(Sale.id== sale_id, Sale.created_by == user_id ))
     return result.scalar_one_or_none()

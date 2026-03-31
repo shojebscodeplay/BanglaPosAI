@@ -30,6 +30,7 @@
 
   <div class="main-area">
     <div class="topbar">
+      <button id="menu-btn" class="btn-icon">☰</button>
       <span class="topbar-title">নতুন বিক্রয়</span>
     </div>
 
@@ -100,7 +101,8 @@ async function load() {
   products = await apiFetch('GET', '/api/products') || [];
   const sel = document.getElementById('prod-sel');
   sel.innerHTML = '<option value="">— পণ্য বেছে নিন —</option>' +
-    products.map(p => `<option value="${p.id}" data-sell="${p.selling_price}" data-name="${p.name}" data-stock="${p.stock}">${p.name} — ${taka(p.selling_price)}</option>`).join('');
+    products.map(p => `<option value="${p.id}" data-sell="${p.selling_price}" data-name="${p.name}" data-stock="${p.stock}" data-unit="${p.unit || 'টি'}">${p.name} — ${taka(p.selling_price)}
+</option>`).join('');
 }
 
 document.getElementById('prod-sel').addEventListener('change', function() {
@@ -108,20 +110,20 @@ document.getElementById('prod-sel').addEventListener('change', function() {
   const prev = document.getElementById('sel-preview');
   if (!this.value) { prev.style.display = 'none'; return; }
   document.getElementById('prev-name').textContent  = opt.dataset.name;
-  document.getElementById('prev-price').textContent = `বিক্রয়মূল্য: ${taka(opt.dataset.sell)} | স্টক: ${opt.dataset.stock} টি`;
+  document.getElementById('prev-price').textContent = `বিক্রয়মূল্য: ${taka(opt.dataset.sell)} | স্টক: ${opt.dataset.stock} ${opt.dataset.unit || 'টি'}`;
   prev.style.display = 'block';
 });
 
 function addToCart() {
   const sel = document.getElementById('prod-sel');
-  const qty = parseInt(document.getElementById('qty').value);
+  const qty = parseFloat(document.getElementById('qty').value);
   const opt = sel.selectedOptions[0];
   if (!sel.value) { toast('পণ্য বেছে নিন', 'error'); return; }
   if (qty < 1)    { toast('পরিমাণ ১ এর কম হবে না', 'error'); return; }
 
   const existing = cart.find(i => i.id == sel.value);
   if (existing) existing.qty += qty;
-  else cart.push({ id: parseInt(sel.value), name: opt.dataset.name, sell: parseFloat(opt.dataset.sell), qty });
+  else cart.push({ id: parseInt(sel.value), name: opt.dataset.name, sell: parseFloat(opt.dataset.sell), qty ,unit: opt.dataset.unit || 'টি'});
 
   sel.value = '';
   document.getElementById('qty').value = 1;
@@ -150,7 +152,7 @@ function renderCart() {
   wrap.innerHTML = cart.map((item, idx) => `
     <div class="cart-row">
       <span class="cr-name">${item.name}</span>
-      <span class="cr-qty">${item.qty} টি</span>
+      <span class="cr-qty">${item.qty} ${item.unit}</span>
       <span class="cr-price">${taka(item.sell * item.qty)}</span>
       <button class="btn-icon" onclick="removeItem(${idx})" style="color:var(--red-500);">✕</button>
     </div>`).join('');
@@ -184,7 +186,7 @@ async function completeSale() {
       } catch(e) {
         toast('রসিদ তৈরিতে সমস্যা হয়েছে।', 'error');
       }
-    }, 600);
+    }, 300);
   }
   } catch(e) { toast(e.message, 'error'); }
   btn.disabled = false;

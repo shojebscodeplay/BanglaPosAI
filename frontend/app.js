@@ -85,3 +85,36 @@ async function loadSidebarUser() {
       </div>`;
   } catch(e) {}
 }
+
+// app.js-এর শেষে যোগ করো
+function setupMobileMenu() {
+  const menuBtn = document.getElementById('menu-btn');
+  const sidebar  = document.getElementById('sidebar');
+  if (!menuBtn || !sidebar) return;
+
+  // Overlay
+  let overlay = document.getElementById('sb-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'sb-overlay';
+    overlay.style.cssText = `
+      position:fixed;inset:0;background:rgba(0,0,0,.45);
+      z-index:199;display:none;backdrop-filter:blur(2px);
+    `;
+    document.body.appendChild(overlay);
+  }
+
+  menuBtn.addEventListener('click', () => {
+    const isOpen = sidebar.classList.toggle('open');
+    overlay.style.display = isOpen ? 'block' : 'none';
+    document.body.classList.toggle('sb-open', isOpen);
+  });
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.style.display = 'none';
+    document.body.classList.remove('sb-open');
+  });
+}
+
+document.addEventListener('DOMContentLoaded', setupMobileMenu);
