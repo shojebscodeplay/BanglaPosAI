@@ -178,13 +178,11 @@ async function completeSale() {
             Authorization: `Bearer ${getToken()}`
           }
         });
-
         const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        window.open(url);
-
-      } catch (e) {
-        toast('Receipt load করতে সমস্যা হয়েছে', 'error');
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+      } catch(e) {
+        toast('রসিদ তৈরিতে সমস্যা হয়েছে।', 'error');
       }
     }, 600);
   }
