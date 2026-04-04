@@ -34,13 +34,10 @@ app.include_router(report_router)
 app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 async def root():
-    return {
-        "app": "BanglaPosAI",
-        "status": "চালু আছে ✅",
-        "version": "1.0.0"
-    }
+    return {"app": "BanglaPosAI", "status": "চালু আছে ✅"}
+  
 @app.get("/google58e0922136d94583.html")
 async def google_verify():
     file_path = os.path.join(os.path.dirname(__file__), "google58e0922136d94583.html")
