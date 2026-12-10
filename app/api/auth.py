@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.repositories.user import UserRepository
@@ -51,7 +51,13 @@ async def change_password(
     return await service.change_password(current_user, data)
 
 
+def client_ip(request: Request) -> str:
+    # Render sits behind Cloudflare, which puts the visitor's real IP here;
+    # request.client is Render's proxy. Fall back to it locally.
+    return request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "unknown")
+
+
 @router.post("/demo", response_model=TokenResponse)
-async def demo_login(db: AsyncSession = Depends(get_db)):
+async def demo_login(request: Request, db: AsyncSession = Depends(get_db)):
     """Fresh demo shop with sample data, for visitors who want to try the app."""
-    return await create_demo_shop(db)
+    return await create_demo_shop(db, client_ip(request))

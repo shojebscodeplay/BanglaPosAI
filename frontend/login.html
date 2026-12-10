@@ -91,12 +91,13 @@
 
 <script src="app.js"></script>
 <script>
-if (getToken()) goHome();
+if (getToken()) goHome().catch(() => {});
 
-// Admins → admin panel; expired shops → renewal page; others → dashboard
+// Admins → admin panel; expired shops → renewal page; others → dashboard.
+// Throws if the profile can't be loaded, so doLogin can show the error.
 async function goHome() {
-  const u = await apiFetch('GET', '/api/auth/me').catch(() => null);
-  if (!u) return;
+  const u = await apiFetch('GET', '/api/auth/me');
+  if (!u) throw new Error('লগইন সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।');
   location.href = u.is_admin ? 'admin/index.html' : (u.subscription_active ? 'dashboard.html' : 'subscription.html');
 }
 

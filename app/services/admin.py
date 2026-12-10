@@ -22,7 +22,9 @@ def shop_summary(user) -> ShopSummary:
         id=user.id, shop_name=user.shop_name, owner_name=user.owner_name, phone=user.phone,
         is_active=user.is_active, is_admin=is_admin(user),
         trial_ends=user.trial_ends, sub_ends=user.sub_ends,
-        expires_at=expires_at(user), subscription_active=is_subscription_active(user),
+        expires_at=expires_at(user),
+        # admins keep full access whatever their expiry date
+        subscription_active=is_subscription_active(user) or is_admin(user),
         created_at=user.created_at,
     )
 
@@ -56,8 +58,9 @@ class AdminService:
     async def list_shops(self, q: str | None):
         return [shop_summary(u) for u in await self.users.search(q)]
 
-    async def extend(self, user_id: int, days: int):
+    async def extend(self, admin, user_id: int, days: int):
         user = await self._get_user(user_id, for_update=True)
+        self._not_other_admin(admin, user)
         extend_subscription(user, days)
         return shop_summary(await self.users.save(user))
 
@@ -70,7 +73,7 @@ class AdminService:
         return shop_summary(await self.users.save(user))
 
     async def reset_password(self, admin, user_id: int) -> TempPasswordResponse:
-        user = await self._get_user(user_id)
+        user = await self._get_user(user_id, for_update=True)
         self._not_other_admin(admin, user)
         temp = _temp_password()
         user.password_hash = hash_password(temp)
@@ -105,7 +108,7 @@ class AdminService:
         return await self.resets.list_all(status)
 
     async def resolve_password_reset(self, admin, request_id: int) -> TempPasswordResponse:
-        req = await self.resets.get(request_id)
+        req = await self.resets.get_for_update(request_id)
         if not req:
             raise NotFound("অনুরোধ")
         if req.status != "pending":
@@ -113,7 +116,7 @@ class AdminService:
         return await self.reset_password(admin, req.user_id)
 
     async def dismiss_password_reset(self, admin, request_id: int):
-        req = await self.resets.get(request_id)
+        req = await self.resets.get_for_update(request_id)
         if not req:
             raise NotFound("অনুরোধ")
         if req.status != "pending":

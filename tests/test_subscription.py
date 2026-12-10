@@ -42,3 +42,16 @@ def test_invalid_request_rejected(client, shop):
     _, h = shop
     for bad in ({"plan_months": 3}, {"method": "card"}, {"transaction_id": "bad id!"}, {"payer_phone": "123"}):
         assert client.post("/api/subscription/requests", headers=h, json={**REQ, **bad}).status_code == 422
+
+
+def test_rejected_transaction_id_can_be_resubmitted(client, admin, shop):
+    _, h = shop
+    body = {**REQ, "transaction_id": "LATEPAY1"}
+    req = client.post("/api/subscription/requests", headers=h, json=body).json()
+    client.post(f"/api/admin/subscription-requests/{req['id']}/reject", headers=admin, json={"note": "টাকা আসেনি"})
+    again = client.post("/api/subscription/requests", headers=h, json=body)
+    assert again.status_code == 200, again.text
+    # while that one is pending (or once approved) the ID is taken again
+    from tests.conftest import register, login
+    other = login(client, register(client))
+    assert client.post("/api/subscription/requests", headers=other, json=body).status_code == 400

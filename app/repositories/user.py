@@ -53,11 +53,14 @@ class UserRepository:
     async def counts(self) -> dict:
         now = utcnow()
         expiry = func.greatest(User.trial_ends, User.sub_ends)  # GREATEST ignores NULLs
+        # admins keep access whatever their expiry date, so count them as active
+        # (coalesce: a shop with no dates at all has no access, not NULL)
+        has_access = or_(func.coalesce(expiry > now, False), User.phone.in_(settings.admin_phones))
         result = await self.db.execute(
             select(
                 func.count(),
-                func.count().filter(User.is_active == True, expiry > now),
-                func.count().filter(User.is_active == True, or_(expiry <= now, expiry.is_(None))),
+                func.count().filter(User.is_active == True, has_access),
+                func.count().filter(User.is_active == True, ~has_access),
                 func.count().filter(User.is_active == False),
             ).select_from(User).where(User.id.not_in(select(DemoAccount.user_id)))
         )

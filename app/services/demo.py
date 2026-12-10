@@ -5,6 +5,8 @@ Demo shops expire after DEMO_TTL_HOURS and are deleted on the next demo login.
 """
 import random
 import secrets
+import time
+from collections import defaultdict, deque
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -12,7 +14,7 @@ from sqlalchemy import delete, func, insert, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.exceptions import NotFound
+from app.core.exceptions import BusinessError, NotFound
 from app.core.security import create_access_token, hash_password
 from app.core.timeutil import utcnow
 from app.models.demo_account import DemoAccount
@@ -41,6 +43,29 @@ DEMO_PRODUCTS = [
 # how often each product shows up in a sale (rice, eggs, onions sell most)
 DEMO_WEIGHTS = [10, 6, 6, 5, 4, 9, 3, 3, 5, 7, 7, 2]
 DEMO_DAYS = 14
+
+# Hashed once at startup: bcrypt is slow on purpose, and hashing per demo would
+# stall the server. Nobody knows this password, and demo shops have no real
+# phone number, so they can't be logged into with a password anyway.
+_DEMO_PASSWORD_HASH = hash_password(secrets.token_urlsafe(16))
+
+# Per-IP demo creations in the last hour (in memory: one Render instance).
+_recent: dict[str, deque] = defaultdict(deque)
+# Any fixed number: serializes demo cleanup/creation across concurrent requests.
+_DEMO_LOCK_ID = 74_210_001
+
+
+def _check_rate(ip: str) -> None:
+    now = time.monotonic()
+    hits = _recent[ip]
+    while hits and now - hits[0] > 3600:
+        hits.popleft()
+    if len(hits) >= settings.DEMO_PER_IP_PER_HOUR:
+        raise BusinessError("আপনি অনেকবার ডেমো খুলেছেন। কিছুক্ষণ পর আবার চেষ্টা করুন। · Too many demos, please try again later.")
+    hits.append(now)
+    if len(_recent) > 10_000:  # don't grow forever
+        for key in [k for k, v in _recent.items() if not v]:
+            del _recent[key]
 
 
 def _quantity(rng: random.Random, unit: str) -> float:
@@ -132,17 +157,21 @@ async def _seed(db: AsyncSession, user_id: int) -> None:
     ])
 
 
-async def create_demo_shop(db: AsyncSession) -> TokenResponse:
+async def create_demo_shop(db: AsyncSession, ip: str) -> TokenResponse:
     if not settings.DEMO_ENABLED:
         raise NotFound("ডেমো")
+    _check_rate(ip)
 
+    # One demo creation at a time: concurrent cleanups deleting the same rows
+    # could deadlock. Released automatically at commit.
+    await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _DEMO_LOCK_ID})
     await _make_room(db)
 
     user = User(
         shop_name="ডেমো মুদি দোকান",
         owner_name="ডেমো ব্যবহারকারী",
         phone=f"demo{secrets.token_hex(6)}",           # not a real number: can't log in or reset
-        password_hash=hash_password(secrets.token_urlsafe(16)),
+        password_hash=_DEMO_PASSWORD_HASH,
         trial_ends=utcnow() + timedelta(hours=settings.DEMO_TTL_HOURS),
     )
     db.add(user)

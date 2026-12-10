@@ -196,11 +196,11 @@ function render(list) {
     const stock  = parseFloat(p.stock) || 0;
     const stockBadge = stock === 0 ? 'badge-red' : stock <= 5 ? 'badge-amber' : 'badge-green';
     return `<tr>
-      <td class="fw6">${p.name}</td>
+      <td class="fw6">${esc(p.name)}</td>
       <td class="col-cost">${taka(p.buying_price)}</td>
       <td class="fw6 text-green">${taka(p.selling_price)}</td>
       <td class="col-profit"><span class="badge badge-blue">+${taka(profit)}</span></td>
-      <td><span class="badge ${stockBadge}">${p.stock} ${p.unit || 'টি'}</span></td>
+      <td><span class="badge ${stockBadge}">${p.stock} ${esc(p.unit || 'টি')}</span></td>
       <td style="display:flex;gap:6px;">
         <button class="btn btn-outline btn-xs" onclick="openEdit(${p.id})">✏️ সম্পাদনা</button>
         <button class="btn btn-danger btn-xs" onclick="delProduct(${p.id})">🗑️</button>

@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     DEMO_ENABLED: bool = True
     DEMO_TTL_HOURS: int = 24          # demo shops are deleted after this
     DEMO_MAX_ACTIVE: int = 300        # demo shops kept at once; beyond this the oldest is recycled
+    DEMO_PER_IP_PER_HOUR: int = 5     # demo shops one visitor (IP) can create per hour
 
     # Log every SQL statement (debug only)
     SQL_ECHO: bool = False

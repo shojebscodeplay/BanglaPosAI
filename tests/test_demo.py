@@ -84,3 +84,18 @@ def test_demo_cap_recycles_oldest_instead_of_refusing(client):
         assert client.get("/api/auth/me", headers=first).status_code == 401  # oldest recycled
     finally:
         settings.DEMO_MAX_ACTIVE = cap
+
+
+def test_demo_limited_per_visitor_ip(client):
+    from app.core.config import settings
+    limit = settings.DEMO_PER_IP_PER_HOUR
+    settings.DEMO_PER_IP_PER_HOUR = 2
+    try:
+        ip = {"cf-connecting-ip": "203.0.113.7"}
+        assert client.post("/api/auth/demo", headers=ip).status_code == 200
+        assert client.post("/api/auth/demo", headers=ip).status_code == 200
+        assert client.post("/api/auth/demo", headers=ip).status_code == 400
+        # another visitor is not affected
+        assert client.post("/api/auth/demo", headers={"cf-connecting-ip": "203.0.113.8"}).status_code == 200
+    finally:
+        settings.DEMO_PER_IP_PER_HOUR = limit

@@ -28,6 +28,7 @@ else:
         "GROQ_API_KEY": "test",
         "ADMIN_PHONES": "01900000000",
         "PAYMENT_NUMBER": "01800000000",
+        "DEMO_PER_IP_PER_HOUR": "1000",   # all tests share one client IP
     })
 
 ADMIN_PHONE = "01900000000"

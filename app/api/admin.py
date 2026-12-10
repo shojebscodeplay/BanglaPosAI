@@ -30,7 +30,7 @@ async def list_shops(q: Optional[str] = None, service=Depends(get_service), admi
 
 @router.post("/shops/{user_id}/extend", response_model=ShopSummary)
 async def extend_shop(user_id: int, data: ExtendRequest, service=Depends(get_service), admin=Depends(get_admin_user)):
-    return await service.extend(user_id, data.days)
+    return await service.extend(admin, user_id, data.days)
 
 
 @router.patch("/shops/{user_id}", response_model=ShopSummary)

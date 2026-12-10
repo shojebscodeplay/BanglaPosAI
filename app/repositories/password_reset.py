@@ -32,11 +32,13 @@ class PasswordResetRepository:
         result = await self.db.execute(query.order_by(PasswordResetRequest.created_at.desc()))
         return result.scalars().all()
 
-    async def get(self, request_id: int) -> PasswordResetRequest | None:
+    async def get_for_update(self, request_id: int) -> PasswordResetRequest | None:
+        # Locked, so two admins (or a double click) can't both resolve it.
         result = await self.db.execute(
             select(PasswordResetRequest)
             .options(selectinload(PasswordResetRequest.user))
             .where(PasswordResetRequest.id == request_id)
+            .with_for_update()
         )
         return result.scalar_one_or_none()
 

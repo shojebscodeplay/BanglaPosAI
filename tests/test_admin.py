@@ -120,6 +120,12 @@ def test_admin_cannot_disable_or_reset_another_admin(client, admin, shop):
     try:
         assert client.patch(f"/api/admin/shops/{other_id}", headers=admin, json={"is_active": False}).status_code == 400
         assert client.post(f"/api/admin/shops/{other_id}/reset-password", headers=admin).status_code == 400
+        assert client.post(f"/api/admin/shops/{other_id}/extend", headers=admin, json={"days": 30}).status_code == 400
+        # admins count as active in the stats even with an old expiry date
+        from tests.conftest import expire
+        expire(phone)
+        found = client.get(f"/api/admin/shops?q={phone}", headers=admin).json()[0]
+        assert found["subscription_active"] is True
         # resetting your own password is still allowed
         assert client.post(f"/api/admin/shops/{_id(client, admin)}/reset-password", headers=admin).status_code == 200
     finally:

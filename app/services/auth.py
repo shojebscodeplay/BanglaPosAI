@@ -76,6 +76,9 @@ class AuthService:
         if not re.fullmatch(r"01\d{9}", phone):
             raise BusinessError("সঠিক ফোন নম্বর দিন (01XXXXXXXXX)")
         user = await self.repo.get_by_phone(phone)
+        if user:
+            # lock the user so two requests at once can't both pass has_pending
+            user = await self.repo.get_by_id(user.id, for_update=True)
         if user and user.is_active and not await resets.has_pending(user.id):
             await resets.create(user.id)
         return message

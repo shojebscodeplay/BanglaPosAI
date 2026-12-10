@@ -48,7 +48,10 @@ class SubscriptionRequestRepository:
 
     async def transaction_id_exists(self, transaction_id: str) -> bool:
         result = await self.db.execute(
-            select(SubscriptionRequest.id).where(SubscriptionRequest.transaction_id == transaction_id)
+            select(SubscriptionRequest.id).where(
+                SubscriptionRequest.transaction_id == transaction_id,
+                SubscriptionRequest.status != "rejected",
+            )
         )
         return result.first() is not None
 
