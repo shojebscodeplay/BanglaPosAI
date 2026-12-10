@@ -75,6 +75,22 @@ function daysLeft(s) {
   return d ? Math.ceil((d - new Date()) / 86400000) : null;
 }
 
+// Fill a table body with the rows `render` returns. If loading fails, show the
+// error and a retry button, instead of "লোড হচ্ছে..." staying there forever.
+async function fillTable(tbodyId, cols, render) {
+  const body = document.getElementById(tbodyId);
+  try {
+    const html = await render();
+    if (html != null) body.innerHTML = html;
+  } catch (e) {
+    const msg = e instanceof TypeError ? 'সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।' : e.message;
+    body.innerHTML = `<tr><td colspan="${cols}" class="text-center" style="padding:20px;">
+      <div class="text-red">${esc(msg)}</div>
+      <button class="btn btn-outline btn-xs" style="margin-top:8px;">🔄 আবার চেষ্টা করুন</button></td></tr>`;
+    body.querySelector('button').onclick = () => fillTable(tbodyId, cols, render);
+  }
+}
+
 function toast(msg, type = 'success') {
   let wrap = document.getElementById('toast-wrap');
   if (!wrap) {

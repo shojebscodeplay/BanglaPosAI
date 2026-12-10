@@ -1,6 +1,6 @@
 from sqlalchemy import select, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload, selectinload
 from app.models.password_reset_request import PasswordResetRequest
 from app.core.timeutil import utcnow
 
@@ -26,7 +26,8 @@ class PasswordResetRepository:
         return req
 
     async def list_all(self, status: str | None = None) -> list[PasswordResetRequest]:
-        query = select(PasswordResetRequest).options(selectinload(PasswordResetRequest.user))
+        # joined: one round trip instead of two (each costs ~0.4s to the Supabase DB)
+        query = select(PasswordResetRequest).options(joinedload(PasswordResetRequest.user, innerjoin=True))
         if status:
             query = query.where(PasswordResetRequest.status == status)
         result = await self.db.execute(query.order_by(PasswordResetRequest.created_at.desc()))

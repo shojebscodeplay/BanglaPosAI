@@ -3,7 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import BusinessError
 from app.models.user import User
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload, selectinload
 from app.models.subscription_request import SubscriptionRequest
 
 
@@ -56,7 +56,8 @@ class SubscriptionRequestRepository:
         return result.first() is not None
 
     async def list_all(self, status: str | None = None) -> list[SubscriptionRequest]:
-        query = select(SubscriptionRequest).options(selectinload(SubscriptionRequest.user))
+        # joined: one round trip instead of two (each costs ~0.4s to the Supabase DB)
+        query = select(SubscriptionRequest).options(joinedload(SubscriptionRequest.user, innerjoin=True))
         if status:
             query = query.where(SubscriptionRequest.status == status)
         result = await self.db.execute(query.order_by(SubscriptionRequest.created_at.desc()))

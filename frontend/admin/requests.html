@@ -109,9 +109,8 @@
 <script>
 requireAuth();
 // Only admins may stay here; the API enforces this too.
-const adminReady = loadSidebarUser().then(u => {
+loadSidebarUser().then(u => {
   if (u && !u.is_admin) location.href = PAGES + 'dashboard.html';
-  return u;
 });
 const monthsLabel = m => m === 12 ? '১ বছর' : `${m.toLocaleString('bn-BD')} মাস`;
 const METHOD = { bkash: 'bKash', nagad: 'Nagad' };
@@ -151,9 +150,10 @@ function wireTabs(id, onPick) {
 wireTabs('sub-tabs', s => { subStatus = s; loadSubs(); });
 wireTabs('reset-tabs', s => { resetStatus = s; loadResets(); });
 
-async function loadSubs() {
-  const list = await apiFetch('GET', '/api/admin/subscription-requests' + (subStatus ? `?status=${subStatus}` : '')) || [];
-  document.getElementById('subs-body').innerHTML = list.length ? list.map(r => `
+const loadSubs = () => fillTable('subs-body', 6, async () => {
+  const list = await apiFetch('GET', '/api/admin/subscription-requests' + (subStatus ? `?status=${subStatus}` : ''));
+  if (!list) return null;
+  return list.length ? list.map(r => `
     <tr>
       <td class="text-sm text-muted">${fmtDate(r.created_at, true)}</td>
       <td><div class="fw6">${esc(r.user.shop_name)}</div><div class="text-sm text-muted">${esc(r.user.owner_name)} · ${esc(r.user.phone)}</div></td>
@@ -166,7 +166,7 @@ async function loadSubs() {
       </td>
     </tr>`).join('')
     : '<tr><td colspan="6"><div class="empty-box"><div class="eic">📭</div><p>কোনো অনুরোধ নেই</p></div></td></tr>';
-}
+});
 
 async function review(id, approve) {
   let note = null;
@@ -183,9 +183,10 @@ async function review(id, approve) {
   } catch(e) { toast(e.message, 'error'); }
 }
 
-async function loadResets() {
-  const list = await apiFetch('GET', '/api/admin/password-resets' + (resetStatus ? `?status=${resetStatus}` : '')) || [];
-  document.getElementById('resets-body').innerHTML = list.length ? list.map(r => `
+const loadResets = () => fillTable('resets-body', 5, async () => {
+  const list = await apiFetch('GET', '/api/admin/password-resets' + (resetStatus ? `?status=${resetStatus}` : ''));
+  if (!list) return null;
+  return list.length ? list.map(r => `
     <tr>
       <td class="text-sm text-muted">${fmtDate(r.created_at, true)}</td>
       <td><div class="fw6">${esc(r.user.shop_name)}</div><div class="text-sm text-muted">${esc(r.user.owner_name)}</div></td>
@@ -197,7 +198,7 @@ async function loadResets() {
       </td>
     </tr>`).join('')
     : '<tr><td colspan="5"><div class="empty-box"><div class="eic">📭</div><p>কোনো অনুরোধ নেই</p></div></td></tr>';
-}
+});
 
 async function resolveReset(id) {
   if (!confirm('আগে দোকানদারকে ফোন করে নিশ্চিত হয়ে নিন যে তিনিই অনুরোধ করেছেন। নতুন অস্থায়ী পাসওয়ার্ড বানাবেন?')) return;
@@ -210,7 +211,9 @@ async function dismissReset(id) {
   catch(e) { toast(e.message, 'error'); }
 }
 
-adminReady.then(() => { loadSubs(); loadResets(); });
+// Start both lists right away, alongside the sidebar's /me request (the API
+// itself refuses non-admins, so there is nothing to wait for).
+loadSubs(); loadResets();
 </script>
 <div class="footer-credit">
   Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;

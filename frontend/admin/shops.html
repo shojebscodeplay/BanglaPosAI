@@ -111,9 +111,8 @@
 <script>
 requireAuth();
 // Only admins may stay here; the API enforces this too.
-const adminReady = loadSidebarUser().then(u => {
+loadSidebarUser().then(u => {
   if (u && !u.is_admin) location.href = PAGES + 'dashboard.html';
-  return u;
 });
 const monthsLabel = m => m === 12 ? '১ বছর' : `${m.toLocaleString('bn-BD')} মাস`;
 const METHOD = { bkash: 'bKash', nagad: 'Nagad' };
@@ -134,11 +133,13 @@ setActiveNav('shops.html');
 
 let shops = [], extId = null, timer = null;
 
-async function load() {
+const load = () => fillTable('shops-body', 5, async () => {
   const q = document.getElementById('q').value.trim();
-  shops = await apiFetch('GET', '/api/admin/shops' + (q ? '?q=' + encodeURIComponent(q) : '')) || [];
+  const list = await apiFetch('GET', '/api/admin/shops' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  if (!list) return null;
+  shops = list;
   document.getElementById('count').textContent = `${shops.length.toLocaleString('bn-BD')} টি দোকান`;
-  document.getElementById('shops-body').innerHTML = shops.length ? shops.map(s => `
+  return shops.length ? shops.map(s => `
     <tr>
       <td><div class="fw6">${esc(s.shop_name)} ${s.is_admin ? '<span class="badge badge-blue">admin</span>' : ''}</div><div class="text-sm text-muted">${esc(s.owner_name)}</div></td>
       <td>${esc(s.phone)}</td>
@@ -153,7 +154,7 @@ async function load() {
       </td>
     </tr>`).join('')
     : '<tr><td colspan="5"><div class="empty-box"><div class="eic">🏪</div><p>কোনো দোকান পাওয়া যায়নি</p></div></td></tr>';
-}
+});
 
 document.getElementById('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 300); });
 
@@ -191,7 +192,7 @@ async function setActive(id, is_active) {
     load();
   } catch(e) { toast(e.message, 'error'); }
 }
-adminReady.then(load);
+load();  // no need to wait for the sidebar's /me: the API refuses non-admins
 </script>
 <div class="footer-credit">
   Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;

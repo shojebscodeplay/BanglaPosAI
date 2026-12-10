@@ -93,9 +93,8 @@
 <script>
 requireAuth();
 // Only admins may stay here; the API enforces this too.
-const adminReady = loadSidebarUser().then(u => {
+loadSidebarUser().then(u => {
   if (u && !u.is_admin) location.href = PAGES + 'dashboard.html';
-  return u;
 });
 const monthsLabel = m => m === 12 ? '১ বছর' : `${m.toLocaleString('bn-BD')} মাস`;
 const METHOD = { bkash: 'bKash', nagad: 'Nagad' };
@@ -114,35 +113,42 @@ function showTempPassword(r) {
 }
 setActiveNav('index.html');
 
-async function load() {
+const n = v => v.toLocaleString('bn-BD');
+const EMPTY = '<tr><td colspan="3"><div class="empty-box"><div class="eic">✅</div><p>কোনো অনুরোধ নেই</p></div></td></tr>';
+
+async function loadStats() {
   const s = await apiFetch('GET', '/api/admin/stats');
   if (!s) return;
-  document.getElementById('s-total').textContent = s.total_shops.toLocaleString('bn-BD');
-  document.getElementById('s-active').textContent = s.active_shops.toLocaleString('bn-BD');
-  document.getElementById('s-expired').textContent = s.expired_shops.toLocaleString('bn-BD');
-  document.getElementById('s-disabled').textContent = s.disabled_shops.toLocaleString('bn-BD');
-  document.getElementById('c-subs').textContent = s.pending_subscription_requests.toLocaleString('bn-BD');
-  document.getElementById('c-resets').textContent = s.pending_password_resets.toLocaleString('bn-BD');
-
+  document.getElementById('s-total').textContent = n(s.total_shops);
+  document.getElementById('s-active').textContent = n(s.active_shops);
+  document.getElementById('s-expired').textContent = n(s.expired_shops);
+  document.getElementById('s-disabled').textContent = n(s.disabled_shops);
+  document.getElementById('c-subs').textContent = n(s.pending_subscription_requests);
+  document.getElementById('c-resets').textContent = n(s.pending_password_resets);
+}
+const loadSubs = () => fillTable('subs-body', 3, async () => {
   const subs = await apiFetch('GET', '/api/admin/subscription-requests?status=pending');
-  document.getElementById('subs-body').innerHTML = subs.length ? subs.slice(0, 6).map(r => `
+  if (!subs) return null;
+  return subs.length ? subs.slice(0, 6).map(r => `
     <tr onclick="location.href='requests.html'" style="cursor:pointer;">
       <td><div class="fw6">${esc(r.user.shop_name)}</div><div class="text-sm text-muted">${esc(r.user.phone)}</div></td>
       <td>${monthsLabel(r.plan_months)}<div class="text-sm text-muted">${taka(r.amount)} · ${METHOD[r.method] || esc(r.method)}</div></td>
       <td class="text-sm" style="font-family:monospace;">${esc(r.transaction_id)}</td>
-    </tr>`).join('')
-    : '<tr><td colspan="3"><div class="empty-box"><div class="eic">✅</div><p>কোনো অনুরোধ নেই</p></div></td></tr>';
-
+    </tr>`).join('') : EMPTY;
+});
+const loadResets = () => fillTable('resets-body', 3, async () => {
   const resets = await apiFetch('GET', '/api/admin/password-resets?status=pending');
-  document.getElementById('resets-body').innerHTML = resets.length ? resets.slice(0, 6).map(r => `
+  if (!resets) return null;
+  return resets.length ? resets.slice(0, 6).map(r => `
     <tr onclick="location.href='requests.html#resets'" style="cursor:pointer;">
       <td class="fw6">${esc(r.user.shop_name)}</td>
       <td>${esc(r.user.phone)}</td>
       <td class="text-sm text-muted">${fmtDate(r.created_at, true)}</td>
-    </tr>`).join('')
-    : '<tr><td colspan="3"><div class="empty-box"><div class="eic">✅</div><p>কোনো অনুরোধ নেই</p></div></td></tr>';
-}
-adminReady.then(load);
+    </tr>`).join('') : EMPTY;
+});
+// All three at once, alongside the sidebar's /me (the API refuses non-admins).
+loadStats().catch(e => toast(e.message, 'error'));
+loadSubs(); loadResets();
 </script>
 <div class="footer-credit">
   Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
