@@ -100,7 +100,7 @@ let products = [];
 let cart = [];
 
 async function load() {
-  products = await apiFetch('GET', '/api/products') || [];
+  products = await apiFetch('GET', '/api/products/') || [];
   const sel = document.getElementById('prod-sel');
   sel.innerHTML = '<option value="">— পণ্য বেছে নিন —</option>' +
     products.map(p => `<option value="${p.id}" data-sell="${p.selling_price}" data-name="${esc(p.name)}" data-stock="${p.stock}" data-unit="${esc(p.unit || 'টি')}">${esc(p.name)} — ${taka(p.selling_price)}
@@ -168,7 +168,7 @@ async function completeSale() {
   btn.disabled = true;
   btn.innerHTML = '<div class="spin"></div> সম্পন্ন হচ্ছে...';
   try {
-    const sale = await apiFetch('POST', '/api/sales', {
+    const sale = await apiFetch('POST', '/api/sales/', {
       items: cart.map(i => ({ product_id: i.id, quantity: i.qty }))
     });
     toast('বিক্রয় সফলভাবে সম্পন্ন হয়েছে! 🎉');

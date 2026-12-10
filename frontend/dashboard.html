@@ -143,84 +143,82 @@
 <script>
 requireAuth();
 setActiveNav('dashboard.html');
-loadSidebarUser();
+const userReady = loadSidebarUser();
 
 const todayEl = document.getElementById('today-label');
 if (todayEl) todayEl.textContent = new Date().toLocaleDateString('bn-BD', {
   weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
 });
 
-async function init() {
-  // User info
-  try {
-    const u = await apiFetch('GET', '/api/auth/me');
-    if (u) {
-      document.getElementById('uname').textContent = u.owner_name;
-      document.getElementById('shop-name').textContent = u.shop_name;
-      // Subscription status
-      const banner = document.getElementById('sub-banner');
-      const days = daysLeft(u.expires_at);
-      const onTrial = !(u.sub_ends && parseUtc(u.sub_ends) > new Date());
-      if (!u.is_demo && days !== null && days > 0) {
-        const soon = days <= 7;
-        const style = soon
-          ? 'background:var(--amber-50);border:1px solid var(--amber-400);color:var(--amber-600);'
-          : 'background:var(--green-100);border:1px solid var(--green-200);color:var(--green-700);';
-        const label = onTrial ? '⏳ ফ্রি ট্রায়াল চলছে' : '✅ সাবস্ক্রিপশন সক্রিয়';
-        const renew = soon ? ` <a href="subscription.html" style="color:inherit;font-weight:700;text-decoration:underline;">Renew করুন →</a>` : '';
-        banner.style.display = 'block';
-        banner.innerHTML = `<div style="${style}border-radius:var(--r);padding:10px 14px;font-size:13px;line-height:1.4;">${label} — আরো <strong>${days} দিন</strong> বাকি${renew}</div>`;
-      }
-    }
-  } catch(e) {}
+// All sections load in parallel, each filling in as soon as its data arrives.
+async function loadUser() {
+  const u = await userReady;          // same request the sidebar made
+  if (!u) return;
+  document.getElementById('uname').textContent = u.owner_name;
+  document.getElementById('shop-name').textContent = u.shop_name;
+  // Subscription status
+  const banner = document.getElementById('sub-banner');
+  const days = daysLeft(u.expires_at);
+  const onTrial = !(u.sub_ends && parseUtc(u.sub_ends) > new Date());
+  if (!u.is_demo && days !== null && days > 0) {
+    const soon = days <= 7;
+    const style = soon
+      ? 'background:var(--amber-50);border:1px solid var(--amber-400);color:var(--amber-600);'
+      : 'background:var(--green-100);border:1px solid var(--green-200);color:var(--green-700);';
+    const label = onTrial ? '⏳ ফ্রি ট্রায়াল চলছে' : '✅ সাবস্ক্রিপশন সক্রিয়';
+    const renew = soon ? ` <a href="subscription.html" style="color:inherit;font-weight:700;text-decoration:underline;">Renew করুন →</a>` : '';
+    banner.style.display = 'block';
+    banner.innerHTML = `<div style="${style}border-radius:var(--r);padding:10px 14px;font-size:13px;line-height:1.4;">${label} — আরো <strong>${days} দিন</strong> বাকি${renew}</div>`;
+  }
+}
 
-  // Daily report
-  try {
-    const r = await apiFetch('GET', '/api/reports/daily');
-    if (r) {
-      document.getElementById('s-revenue').textContent = taka(r.total_revenue);
-      document.getElementById('s-profit').textContent  = taka(r.total_profit);
-      document.getElementById('s-sales').textContent   = r.total_sales + ' টি';
-    }
-  } catch(e) {}
+async function loadToday() {
+  // ai=false: the dashboard shows only the numbers, so skip the slow AI step
+  const r = await apiFetch('GET', '/api/reports/daily?ai=false');
+  if (!r) return;
+  document.getElementById('s-revenue').textContent = taka(r.total_revenue);
+  document.getElementById('s-profit').textContent  = taka(r.total_profit);
+  document.getElementById('s-sales').textContent   = r.total_sales + ' টি';
+}
 
-  // Products for low stock
-  try {
-    const prods = await apiFetch('GET', '/api/products');
-    if (prods) {
-      const low = prods.filter(p => p.stock <= 5);
-      document.getElementById('s-lowstock').textContent = low.length + ' টি';
-      const el = document.getElementById('low-stock-body');
-      if (low.length === 0) {
-        el.innerHTML = '<div class="empty-box"><div class="eic">✅</div><p>সব পণ্যে পর্যাপ্ত স্টক আছে</p></div>';
-      } else {
-        el.innerHTML = low.slice(0,6).map(p => `
-          <div class="ls-row">
-            <span class="ls-name">${esc(p.name)}</span>
-            <span class="badge ${p.stock === 0 ? 'badge-red' : 'badge-amber'}">${p.stock} ${esc(p.unit || 'টি')} বাকি</span>
-          </div>`).join('');
-      }
-    }
-  } catch(e) {}
+async function loadLowStock() {
+  const prods = await apiFetch('GET', '/api/products/');
+  if (!prods) return;
+  const low = prods.filter(p => p.stock <= 5);
+  document.getElementById('s-lowstock').textContent = low.length + ' টি';
+  const el = document.getElementById('low-stock-body');
+  if (low.length === 0) {
+    el.innerHTML = '<div class="empty-box"><div class="eic">✅</div><p>সব পণ্যে পর্যাপ্ত স্টক আছে</p></div>';
+  } else {
+    el.innerHTML = low.slice(0,6).map(p => `
+      <div class="ls-row">
+        <span class="ls-name">${esc(p.name)}</span>
+        <span class="badge ${p.stock === 0 ? 'badge-red' : 'badge-amber'}">${p.stock} ${esc(p.unit || 'টি')} বাকি</span>
+      </div>`).join('');
+  }
+}
 
-  // Recent sales
-  try {
-    const sales = await apiFetch('GET', '/api/sales');
-    const tbody = document.getElementById('recent-body');
-    if (!sales || sales.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4"><div class="empty-box"><div class="eic">🧾</div><p>আজকে কোনো বিক্রয় নেই</p></div></td></tr>';
-      return;
-    }
-    tbody.innerHTML = sales.slice(0,6).map(s => `
-      <tr>
-        <td><span class="badge badge-gray">#${s.id}</span></td>
-        <td class="text-muted text-sm">${timeAgo(s.created_at)}</td>
-        <td class="fw6 text-green">${taka(s.total_amount)}</td>
-        <td>
-        <button class="btn btn-outline btn-xs" onclick="getReceipt(${s.id})">🧾</button>
-        </td>
-      </tr>`).join('');
-  } catch(e) {}
+async function loadRecentSales() {
+  const sales = await apiFetch('GET', '/api/sales/');
+  const tbody = document.getElementById('recent-body');
+  if (!sales || sales.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-box"><div class="eic">🧾</div><p>আজকে কোনো বিক্রয় নেই</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = sales.slice(0,6).map(s => `
+    <tr>
+      <td><span class="badge badge-gray">#${s.id}</span></td>
+      <td class="text-muted text-sm">${timeAgo(s.created_at)}</td>
+      <td class="fw6 text-green">${taka(s.total_amount)}</td>
+      <td>
+      <button class="btn btn-outline btn-xs" onclick="getReceipt(${s.id})">🧾</button>
+      </td>
+    </tr>`).join('');
+}
+
+function init() {
+  // one failing section doesn't stop the others
+  [loadUser, loadToday, loadLowStock, loadRecentSales].forEach(f => f().catch(() => {}));
 }
 
 init();

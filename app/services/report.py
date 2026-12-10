@@ -26,9 +26,10 @@ async def _insight(report, period_label: str) -> str:
         return AI_DOWN
 
 
-async def get_daily_report_service(db, user_id):
+async def get_daily_report_service(db, user_id, with_ai: bool = True):
     report = await generate_daily_report(db, user_id)
-    report.ai_insight = await _insight(report, report.date)
+    if with_ai:
+        report.ai_insight = await _insight(report, report.date)
     return report
 
 

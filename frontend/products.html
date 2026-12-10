@@ -175,7 +175,7 @@ loadSidebarUser();
 let all = [];
 
 async function load() {
-  all = await apiFetch('GET', '/api/products') || [];
+  all = await apiFetch('GET', '/api/products/') || [];
   render(all);
 }
 
@@ -218,7 +218,7 @@ async function addProduct() {
   const btn = document.getElementById('add-btn');
   btn.disabled = true; btn.innerHTML = '<div class="spin"></div>';
   try {
-    await apiFetch('POST', '/api/products', {
+    await apiFetch('POST', '/api/products/', {
       name:          document.getElementById('a-name').value,
       buying_price:  parseFloat(document.getElementById('a-cost').value)  || 0,
       selling_price: parseFloat(document.getElementById('a-sell').value)  || 0,

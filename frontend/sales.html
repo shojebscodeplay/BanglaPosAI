@@ -70,7 +70,7 @@ setActiveNav('sales.html');
 loadSidebarUser();
 
 async function load() {
-  const sales = await apiFetch('GET', '/api/sales') || [];
+  const sales = await apiFetch('GET', '/api/sales/') || [];
   const tb = document.getElementById('sales-body');
   const cnt = document.getElementById('sale-count');
 
