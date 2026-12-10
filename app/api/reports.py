@@ -1,26 +1,32 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
-from app.dependencies import get_current_user
-from app.schemas.report import DailyReportResponse,custom_periodReportResponse
+from app.dependencies import get_active_user
+from app.schemas.report import DailyReportResponse,CustomPeriodReportResponse
 from app.services.report import get_daily_report_service,get_custom_period_report_service
 from fastapi.responses import StreamingResponse
 from app.services.pdf import generate_daily_report_pdf, generate_custom_period_report_pdf 
 from datetime import date
+from app.core.exceptions import BusinessError
 
 router = APIRouter(prefix="/api/reports", tags=["Reports"])
+
+
+def _check_range(start_date: date, end_date: date):
+    if start_date > end_date:
+        raise BusinessError("শুরুর তারিখ শেষের তারিখের পরে হতে পারে না।")
 
 @router.get("/daily", response_model=DailyReportResponse)
 async def daily_report(
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user)
+    current_user = Depends(get_active_user)
 ):
     return await get_daily_report_service(db, current_user.id)
 
 @router.get("/daily/pdf")
 async def daily_report_pdf(
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user)
+    current_user = Depends(get_active_user)
 ):
     report = await get_daily_report_service(db, current_user.id)
     buffer = generate_daily_report_pdf(
@@ -35,13 +41,14 @@ async def daily_report_pdf(
     )
     
 
-@router.get("/custom_period", response_model=custom_periodReportResponse)
+@router.get("/custom_period", response_model=CustomPeriodReportResponse)
 async def custom_period_report(
     start_date: date,
     end_date: date,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user)
+    current_user = Depends(get_active_user)
 ):
+    _check_range(start_date, end_date)
     return await get_custom_period_report_service(db, current_user.id, start_date, end_date)
 
 
@@ -50,9 +57,10 @@ async def custom_period_report_pdf(
     start_date : date,
     end_date : date,
     db: AsyncSession = Depends(get_db),
-    current_user = Depends(get_current_user)
+    current_user = Depends(get_active_user)
 
 ):
+    _check_range(start_date, end_date)
     report = await get_custom_period_report_service(db, current_user.id, start_date, end_date)
     buffer = generate_custom_period_report_pdf(
         report=report,

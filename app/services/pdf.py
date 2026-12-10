@@ -3,7 +3,7 @@ from io import BytesIO
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONT_PATH = os.path.join(BASE_DIR, "fonts", "kalpurush.ttf")
+FONT_PATH = os.path.join(BASE_DIR, "fonts", "Kalpurush-Regular.ttf")
 
 class PDF(FPDF):
     def __init__(self):

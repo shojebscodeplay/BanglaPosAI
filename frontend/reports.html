@@ -21,6 +21,8 @@
       <a class="nav-link" href="new-sale.html"  data-page="new-sale.html"><span class="ni">🛍️</span><span class="nb">নতুন বিক্রয়</span></a>
       <a class="nav-link" href="sales.html"     data-page="sales.html"><span class="ni">📋</span><span class="nb">বিক্রয় ইতিহাস</span></a>
       <a class="nav-link" href="reports.html"   data-page="reports.html"><span class="ni">📈</span><span class="nb">রিপোর্ট</span></a>
+      <a class="nav-link" href="subscription.html" data-page="subscription.html"><span class="ni">💳</span><span class="nb">সাবস্ক্রিপশন</span></a>
+      <a class="nav-link" href="settings.html" data-page="settings.html"><span class="ni">⚙️</span><span class="nb">সেটিংস</span></a>
     </nav>
     <div class="sb-footer">
       <div class="sb-user" id="sidebar-user"><div class="sb-avatar">?</div><div><div class="sb-uname">লোড হচ্ছে...</div></div></div>
@@ -65,6 +67,11 @@
           <div id="d-tops" style="display:flex;gap:8px;flex-wrap:wrap;">
             <span class="text-muted text-sm">লোড হচ্ছে...</span>
           </div>
+
+          <div class="ai-box" id="d-ai-box">
+            <div class="ai-head">🤖 AI বিশ্লেষণ <span class="ai-tag">AI insight</span></div>
+            <div class="ai-text" id="d-ai"><span class="text-muted">AI বিশ্লেষণ তৈরি হচ্ছে...</span></div>
+          </div>
         </div>
       </div>
 
@@ -108,6 +115,11 @@
             </div>
             <div style="font-size:13px;font-weight:600;color:var(--gray-500);margin-bottom:8px;">⭐ সেরা পণ্য</div>
             <div id="c-tops" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+
+            <div class="ai-box" id="c-ai-box">
+              <div class="ai-head">🤖 AI বিশ্লেষণ <span class="ai-tag">AI insight</span></div>
+              <div class="ai-text" id="c-ai"><span class="text-muted">AI বিশ্লেষণ তৈরি হচ্ছে...</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -122,8 +134,10 @@ requireAuth();
 setActiveNav('reports.html');
 loadSidebarUser();
 
-const today     = new Date().toISOString().split('T')[0];
-const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const now = new Date();
+const today = ymd(now);
+const monthStart = ymd(new Date(now.getFullYear(), now.getMonth(), 1));
 document.getElementById('start').value = monthStart;
 document.getElementById('end').value   = today;
 
@@ -134,8 +148,9 @@ async function loadDaily() {
   document.getElementById('d-profit').textContent = taka(r.total_profit);
   document.getElementById('d-sales').textContent  = r.total_sales + ' টি';
   document.getElementById('d-tops').innerHTML = r.top_products.length
-    ? r.top_products.map(p => `<span class="badge badge-green">${p}</span>`).join('')
+    ? r.top_products.map(p => `<span class="badge badge-green">${esc(p)}</span>`).join('')
     : '<span class="text-muted text-sm">কোনো বিক্রয় নেই</span>';
+  document.getElementById('d-ai').textContent = r.ai_insight || '—';
 }
 
 async function loadCustom() {
@@ -145,11 +160,12 @@ async function loadCustom() {
   const r = await apiFetch('GET', `/api/reports/custom_period?start_date=${s}&end_date=${e}`);
   if (!r) return;
   document.getElementById('custom-result').style.display = 'block';
+  document.getElementById('c-ai').textContent = r.ai_insight || '—';
   document.getElementById('c-rev').textContent    = taka(r.total_revenue);
   document.getElementById('c-profit').textContent = taka(r.total_profit);
   document.getElementById('c-sales').textContent  = r.total_sales + ' টি';
   document.getElementById('c-tops').innerHTML = r.top_products.length
-    ? r.top_products.map(p => `<span class="badge badge-green">${p}</span>`).join('')
+    ? r.top_products.map(p => `<span class="badge badge-green">${esc(p)}</span>`).join('')
     : '<span class="text-muted text-sm">কোনো বিক্রয় নেই</span>';
 }
 

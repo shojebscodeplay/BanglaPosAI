@@ -29,6 +29,19 @@ class ProductService:
         product = await self.repo.get_by_id(product_id, user_id)
         if not product:
             raise NotFound("Product")
+        # Check prices only when one actually changes, so editing just the stock
+        # or name still works on old products saved before this rule existed
+        # (the edit form always sends the prices, changed or not).
+        price_changed = (
+            (data.buying_price is not None and data.buying_price != product.buying_price)
+            or (data.selling_price is not None and data.selling_price != product.selling_price)
+        )
+        if price_changed:
+            buying = data.buying_price if data.buying_price is not None else product.buying_price
+            selling = data.selling_price if data.selling_price is not None else product.selling_price
+            if selling <= buying:
+                raise BusinessError("বিক্রির দাম কেনার দামের বেশি হতে হবে")
+            product.profit_margin = self._calculate_margin(buying, selling)
         return await self.repo.update(product, data)
 
     async def delete(self, product_id: int, user_id: int):

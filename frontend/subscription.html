@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316a34a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='white'>$</text></svg>">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>সাবস্ক্রিপশন — BanglaPosAI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">🛒</div>
+      <div class="sb-logo-text">
+        <div class="t1">BanglaPosAI</div>
+        <div class="t2">স্মার্ট দোকান ব্যবস্থাপনা</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-section-label">মেনু</div>
+      <a class="nav-link" href="dashboard.html" data-page="dashboard.html"><span class="ni">📊</span><span class="nb">ড্যাশবোর্ড</span></a>
+      <a class="nav-link" href="products.html"  data-page="products.html"><span class="ni">📦</span><span class="nb">পণ্য তালিকা</span></a>
+      <a class="nav-link" href="new-sale.html"  data-page="new-sale.html"><span class="ni">🛍️</span><span class="nb">নতুন বিক্রয়</span></a>
+      <a class="nav-link" href="sales.html"     data-page="sales.html"><span class="ni">📋</span><span class="nb">বিক্রয় ইতিহাস</span></a>
+      <a class="nav-link" href="reports.html"   data-page="reports.html"><span class="ni">📈</span><span class="nb">রিপোর্ট</span></a>
+      <a class="nav-link" href="subscription.html" data-page="subscription.html"><span class="ni">💳</span><span class="nb">সাবস্ক্রিপশন</span></a>
+      <a class="nav-link" href="settings.html" data-page="settings.html"><span class="ni">⚙️</span><span class="nb">সেটিংস</span></a>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user" id="sidebar-user">
+        <div class="sb-avatar">?</div>
+        <div><div class="sb-uname">লোড হচ্ছে...</div></div>
+      </div>
+      <button class="nav-link" onclick="logout()" style="color:rgba(255,100,100,.7);">
+        <span class="ni">🚪</span><span class="nb">লগআউট</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-area">
+    <div class="topbar">
+      <button id="menu-btn" class="btn-icon">☰</button>
+      <span class="topbar-title">সাবস্ক্রিপশন</span>
+      <div class="topbar-actions"></div>
+    </div>
+
+    <div class="page-body">
+
+      <div id="status-notice"></div>
+
+      <div class="g2" style="align-items:start;">
+        <div>
+          <!-- Current status -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-head"><span class="card-title">📅 বর্তমান অবস্থা</span></div>
+            <div class="card-body">
+              <div class="info-row"><span class="k">অবস্থা</span><span class="v" id="st-status">—</span></div>
+              <div class="info-row"><span class="k">মেয়াদ শেষ</span><span class="v" id="st-expiry">—</span></div>
+              <div class="info-row"><span class="k">বাকি</span><span class="v" id="st-days">—</span></div>
+            </div>
+          </div>
+
+          <!-- History -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">🧾 আগের অনুরোধ</span></div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>তারিখ</th><th>প্ল্যান</th><th>Transaction ID</th><th>অবস্থা</th></tr></thead>
+                <tbody id="history-body">
+                  <tr><td colspan="4" class="text-center text-muted" style="padding:20px;">লোড হচ্ছে...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Renew form -->
+        <div class="card" id="renew-card">
+          <div class="card-head"><span class="card-title">💳 সাবস্ক্রিপশন বাড়ান</span></div>
+          <div class="card-body">
+            <div id="pending-box"></div>
+            <div id="renew-form">
+              <div class="form-lbl" style="margin-bottom:8px;">১. প্ল্যান বেছে নিন</div>
+              <div class="plan-grid" id="plans"></div>
+
+              <div class="form-lbl" style="margin:20px 0 8px;">২. টাকা পাঠান</div>
+              <ol class="pay-steps">
+                <li>bKash বা Nagad অ্যাপ থেকে <strong>Send Money</strong> করুন</li>
+                <li>নম্বর: <span class="pay-number" id="pay-number">—</span></li>
+                <li>পরিমাণ: <strong id="pay-amount">—</strong></li>
+                <li>টাকা পাঠানোর পর যে <strong>Transaction ID (TrxID)</strong> আসবে সেটা নিচে লিখুন</li>
+              </ol>
+
+              <div class="form-lbl" style="margin:20px 0 8px;">৩. তথ্য জমা দিন</div>
+              <div class="form-row">
+                <label class="form-lbl">পেমেন্ট মাধ্যম</label>
+                <select class="form-inp" id="method">
+                  <option value="bkash">bKash</option>
+                  <option value="nagad">Nagad</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label class="form-lbl">Transaction ID</label>
+                <input class="form-inp" id="trx" placeholder="যেমন: 9BC7DXYZ12" style="text-transform:uppercase;">
+              </div>
+              <div class="form-row">
+                <label class="form-lbl">যে নম্বর থেকে পাঠিয়েছেন</label>
+                <input class="form-inp" type="tel" id="payer" placeholder="01XXXXXXXXX">
+              </div>
+              <button class="btn btn-primary" id="submit-btn" onclick="submitRequest()" style="width:100%;">অনুরোধ পাঠান</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+requireAuth();
+setActiveNav('subscription.html');
+loadSidebarUser();
+
+const STATUS = {
+  pending:  '<span class="badge badge-amber">⏳ অপেক্ষায়</span>',
+  approved: '<span class="badge badge-green">✅ অনুমোদিত</span>',
+  rejected: '<span class="badge badge-red">❌ বাতিল</span>',
+};
+const METHOD = { bkash: 'bKash', nagad: 'Nagad' };
+let plans = [], selected = null;
+
+function monthsLabel(m) { return m === 12 ? '১ বছর' : `${m.toLocaleString('bn-BD')} মাস`; }
+
+function renderPlans() {
+  document.getElementById('plans').innerHTML = plans.map(p => `
+    <div class="plan-card ${selected === p.months ? 'sel' : ''}" onclick="selectPlan(${p.months})">
+      <div class="pc-months">${monthsLabel(p.months)}</div>
+      <div class="pc-price">${taka(p.price)}</div>
+      <div class="pc-sub">${p.days.toLocaleString('bn-BD')} দিন</div>
+    </div>`).join('');
+  const p = plans.find(p => p.months === selected);
+  document.getElementById('pay-amount').textContent = p ? taka(p.price) : '—';
+}
+function selectPlan(m) { selected = m; renderPlans(); }
+
+async function load() {
+  const info = await apiFetch('GET', '/api/subscription/');
+  if (!info) return;
+  plans = info.plans;
+  if (selected === null && plans.length) selected = plans[0].months;
+  renderPlans();
+  document.getElementById('pay-number').textContent = info.payment_number || 'Admin-এর কাছ থেকে জেনে নিন';
+
+  const days = daysLeft(info.expires_at);
+  document.getElementById('st-status').innerHTML = info.active
+    ? '<span class="badge badge-green">সক্রিয়</span>' : '<span class="badge badge-red">মেয়াদ শেষ</span>';
+  document.getElementById('st-expiry').textContent = fmtDate(info.expires_at);
+  document.getElementById('st-days').textContent = info.active ? `${days.toLocaleString('bn-BD')} দিন` : '০ দিন';
+
+  const notice = document.getElementById('status-notice');
+  if (!info.active) {
+    notice.innerHTML = '<div class="notice notice-red">⚠️ আপনার সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। দোকানের কাজ চালু রাখতে নিচ থেকে renew করুন।</div>';
+  } else if (days <= 7) {
+    notice.innerHTML = `<div class="notice notice-amber">⏳ আপনার সাবস্ক্রিপশন আর ${days.toLocaleString('bn-BD')} দিন পর শেষ হবে। আগে renew করলেও কোনো দিন নষ্ট হবে না।</div>`;
+  } else {
+    notice.innerHTML = '';
+  }
+
+  const pr = info.pending_request;
+  document.getElementById('pending-box').innerHTML = pr
+    ? `<div class="notice notice-amber">⏳ আপনার অনুরোধ (${monthsLabel(pr.plan_months)}, ${taka(pr.amount)}, TrxID <strong>${esc(pr.transaction_id)}</strong>) admin যাচাই করছেন। অনুমোদন হলে মেয়াদ নিজে থেকেই বেড়ে যাবে।</div>`
+    : '';
+  document.getElementById('renew-form').style.display = pr ? 'none' : 'block';
+
+  const reqs = await apiFetch('GET', '/api/subscription/requests');
+  const tb = document.getElementById('history-body');
+  tb.innerHTML = (reqs && reqs.length) ? reqs.map(r => `
+    <tr>
+      <td class="text-sm text-muted">${fmtDate(r.created_at)}</td>
+      <td>${monthsLabel(r.plan_months)}<div class="text-sm text-muted">${taka(r.amount)} · ${METHOD[r.method] || esc(r.method)}</div></td>
+      <td class="text-sm" style="font-family:monospace;">${esc(r.transaction_id)}</td>
+      <td>${STATUS[r.status] || esc(r.status)}${r.admin_note ? `<div class="text-sm text-muted">${esc(r.admin_note)}</div>` : ''}</td>
+    </tr>`).join('')
+    : '<tr><td colspan="4"><div class="empty-box"><div class="eic">🧾</div><p>এখনো কোনো অনুরোধ নেই</p></div></td></tr>';
+}
+
+async function submitRequest() {
+  const trx = document.getElementById('trx').value.trim();
+  const payer = document.getElementById('payer').value.trim();
+  if (!selected) return toast('একটা প্ল্যান বেছে নিন', 'error');
+  if (!/^[A-Za-z0-9]{6,40}$/.test(trx)) return toast('সঠিক Transaction ID দিন', 'error');
+  if (!/^01\d{9}$/.test(payer)) return toast('যে নম্বর থেকে পাঠিয়েছেন সেটা সঠিকভাবে দিন', 'error');
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> পাঠানো হচ্ছে...';
+  try {
+    await apiFetch('POST', '/api/subscription/requests', {
+      plan_months: selected,
+      method: document.getElementById('method').value,
+      transaction_id: trx,
+      payer_phone: payer,
+    });
+    toast('অনুরোধ পাঠানো হয়েছে। Admin যাচাই করে অনুমোদন দেবেন।');
+    document.getElementById('trx').value = '';
+    await load();
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+  btn.disabled = false;
+  btn.innerHTML = 'অনুরোধ পাঠান';
+}
+
+load();
+</script>
+<div class="footer-credit">
+  Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
+  <a href="mailto:shojeb.ruetete18@gmail.com">shojeb.ruetete18@gmail.com</a>
+</div>
+</body>
+</html>

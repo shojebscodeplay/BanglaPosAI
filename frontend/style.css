@@ -772,3 +772,43 @@ a { text-decoration: none; color: inherit; }
   /* ক্রয়মূল্য column hide — mobile-এ দরকার নেই */
   .col-cost, .col-profit { display: none; }
 }
+/* ── Subscription / settings / admin ─────────────────── */
+.plan-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+.plan-card { border:2px solid var(--gray-200); border-radius:var(--r); padding:16px; cursor:pointer; text-align:center; background:#fff; transition:border-color .15s, background .15s; }
+.plan-card:hover { border-color:var(--green-400); }
+.plan-card.sel { border-color:var(--green-600); background:var(--green-50); }
+.plan-card .pc-months { font-weight:700; font-size:15px; color:var(--gray-800); }
+.plan-card .pc-price { font-size:22px; font-weight:800; color:var(--green-700); margin-top:6px; }
+.plan-card .pc-sub { font-size:12px; color:var(--gray-500); margin-top:2px; }
+.info-row { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--gray-100); font-size:14px; }
+.info-row:last-child { border-bottom:none; }
+.info-row .k { color:var(--gray-500); }
+.info-row .v { font-weight:600; color:var(--gray-800); text-align:right; }
+.notice { border-radius:var(--r); padding:12px 16px; font-size:14px; line-height:1.5; margin-bottom:16px; }
+.notice-red { background:var(--red-50); border:1px solid var(--red-100); color:var(--red-600); }
+.notice-amber { background:var(--amber-50); border:1px solid var(--amber-400); color:var(--amber-600); }
+.notice-green { background:var(--green-50); border:1px solid var(--green-100); color:var(--green-700); }
+.pay-steps { margin:0; padding-left:20px; font-size:14px; line-height:1.9; color:var(--gray-700); }
+.pay-number { font-family:monospace; font-size:18px; font-weight:700; letter-spacing:1px; color:var(--gray-900); }
+.tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+.tabs .btn.active { background:var(--green-600); color:#fff; border-color:var(--green-600); }
+.temp-pass { font-family:monospace; font-size:26px; font-weight:800; letter-spacing:3px; text-align:center; padding:14px; background:var(--gray-100); border-radius:var(--r); margin:12px 0; user-select:all; }
+.tbl .btn, .tabs .btn { width:auto; }
+
+/* ── Demo mode ───────────────────────────────────────── */
+.btn-demo { width:100%; background:#fff; color:var(--green-700); border:2px dashed var(--green-500); }
+.btn-demo:hover { background:var(--green-50); }
+.demo-hint { font-size:12px; color:var(--gray-500); text-align:center; margin-top:8px; }
+.divider-or { display:flex; align-items:center; gap:10px; margin:18px 0 14px; color:var(--gray-400); font-size:12px; }
+.divider-or::before, .divider-or::after { content:""; flex:1; height:1px; background:var(--gray-200); }
+.demo-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px;
+  background:linear-gradient(90deg, var(--amber-50), #fff7ed); border-bottom:1px solid var(--amber-400);
+  color:var(--amber-600); padding:9px 20px; font-size:13px; line-height:1.4; }
+.demo-banner .demo-en { display:block; font-size:12px; opacity:.85; }
+.demo-banner a { color:var(--green-700); font-weight:700; white-space:nowrap; }
+
+/* ── AI insight ──────────────────────────────────────── */
+.ai-box { margin-top:18px; border:1px solid var(--green-100); background:linear-gradient(135deg, var(--green-50), #fff); border-radius:var(--r); padding:14px 16px; }
+.ai-head { font-weight:700; color:var(--green-700); font-size:14px; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+.ai-tag { font-size:11px; font-weight:600; color:var(--gray-500); background:var(--gray-100); border-radius:20px; padding:2px 8px; }
+.ai-text { font-size:14px; line-height:1.75; color:var(--gray-700); white-space:pre-line; }

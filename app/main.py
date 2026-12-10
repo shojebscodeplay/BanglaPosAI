@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 from app.database import engine, Base
-from app.models import user
+from app import models  # noqa: F401 — registers all tables for create_all
 from app.api.auth import router as auth_router
 from app.api.sales import router as sales_router
 from app.api.products import router as product_router
 from app.api.reports import router as report_router
+from app.api.subscription import router as subscription_router
+from app.api.admin import router as admin_router
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response, PlainTextResponse
@@ -18,7 +20,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,  # auth uses Bearer tokens, not cookies
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -31,6 +33,8 @@ app.include_router(auth_router)
 app.include_router(product_router)
 app.include_router(sales_router)
 app.include_router(report_router)
+app.include_router(subscription_router)
+app.include_router(admin_router)
 app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
 
 

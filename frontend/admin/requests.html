@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316a34a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='white'>$</text></svg>">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অনুরোধসমূহ — BanglaPosAI</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">🛒</div>
+      <div class="sb-logo-text">
+        <div class="t1">BanglaPosAI</div>
+        <div class="t2">অ্যাডমিন প্যানেল</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-section-label">অ্যাডমিন</div>
+      <a class="nav-link" href="index.html"    data-page="index.html"><span class="ni">🛡️</span><span class="nb">সারাংশ</span></a>
+      <a class="nav-link" href="shops.html"    data-page="shops.html"><span class="ni">🏪</span><span class="nb">দোকানসমূহ</span></a>
+      <a class="nav-link" href="requests.html" data-page="requests.html"><span class="ni">📥</span><span class="nb">অনুরোধসমূহ</span></a>
+      <div class="sb-section-label">দোকান</div>
+      <a class="nav-link" href="../dashboard.html"><span class="ni">↩️</span><span class="nb">নিজের দোকানে যান</span></a>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user" id="sidebar-user">
+        <div class="sb-avatar">?</div>
+        <div><div class="sb-uname">লোড হচ্ছে...</div></div>
+      </div>
+      <button class="nav-link" onclick="logout()" style="color:rgba(255,100,100,.7);">
+        <span class="ni">🚪</span><span class="nb">লগআউট</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-area">
+    <div class="topbar">
+      <button id="menu-btn" class="btn-icon">☰</button>
+      <span class="topbar-title">অনুরোধসমূহ</span>
+      <div class="topbar-actions"></div>
+    </div>
+
+    <div class="page-body">
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-head">
+          <span class="card-title">💳 সাবস্ক্রিপশন অনুরোধ</span>
+          <div class="tabs" style="margin:0;" id="sub-tabs">
+            <button class="btn btn-outline btn-xs active" data-s="pending">অপেক্ষায়</button>
+            <button class="btn btn-outline btn-xs" data-s="approved">অনুমোদিত</button>
+            <button class="btn btn-outline btn-xs" data-s="rejected">বাতিল</button>
+            <button class="btn btn-outline btn-xs" data-s="">সব</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>তারিখ</th><th>দোকান</th><th>প্ল্যান</th><th>পেমেন্ট</th><th>অবস্থা</th><th class="text-right">কাজ</th></tr></thead>
+            <tbody id="subs-body"><tr><td colspan="6" class="text-center text-muted" style="padding:20px;">লোড হচ্ছে...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="resets">
+        <div class="card-head">
+          <span class="card-title">🔑 পাসওয়ার্ড রিসেট অনুরোধ</span>
+          <div class="tabs" style="margin:0;" id="reset-tabs">
+            <button class="btn btn-outline btn-xs active" data-s="pending">অপেক্ষায়</button>
+            <button class="btn btn-outline btn-xs" data-s="resolved">সমাধান হয়েছে</button>
+            <button class="btn btn-outline btn-xs" data-s="dismissed">বাতিল</button>
+            <button class="btn btn-outline btn-xs" data-s="">সব</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>কখন</th><th>দোকান</th><th>ফোন</th><th>অবস্থা</th><th class="text-right">কাজ</th></tr></thead>
+            <tbody id="resets-body"><tr><td colspan="5" class="text-center text-muted" style="padding:20px;">লোড হচ্ছে...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="tp-modal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <span class="modal-title">🔑 অস্থায়ী পাসওয়ার্ড</span>
+      <button class="btn-icon" onclick="closeModal('tp-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>ফোন: <strong id="tp-phone"></strong></div>
+      <div class="temp-pass" id="tp-pass"></div>
+      <div class="notice notice-amber" id="tp-msg" style="margin:0;"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-primary" onclick="closeModal('tp-modal')">ঠিক আছে</button>
+    </div>
+  </div>
+</div>
+<script src="../app.js"></script>
+<script>
+requireAuth();
+// Only admins may stay here; the API enforces this too.
+const adminReady = loadSidebarUser().then(u => {
+  if (u && !u.is_admin) location.href = PAGES + 'dashboard.html';
+  return u;
+});
+const monthsLabel = m => m === 12 ? '১ বছর' : `${m.toLocaleString('bn-BD')} মাস`;
+const METHOD = { bkash: 'bKash', nagad: 'Nagad' };
+function subBadge(s) {
+  if (!s.is_active) return '<span class="badge badge-gray">⛔ বন্ধ</span>';
+  if (!s.subscription_active) return '<span class="badge badge-red">মেয়াদ শেষ</span>';
+  const d = daysLeft(s.expires_at);
+  return d <= 7 ? `<span class="badge badge-amber">${d.toLocaleString('bn-BD')} দিন বাকি</span>`
+               : `<span class="badge badge-green">${d.toLocaleString('bn-BD')} দিন বাকি</span>`;
+}
+function showTempPassword(r) {
+  document.getElementById('tp-phone').textContent = r.phone;
+  document.getElementById('tp-pass').textContent = r.temp_password;
+  document.getElementById('tp-msg').textContent = r.message;
+  openModal('tp-modal');
+}
+setActiveNav('requests.html');
+
+const SUB_STATUS = {
+  pending:  '<span class="badge badge-amber">⏳ অপেক্ষায়</span>',
+  approved: '<span class="badge badge-green">✅ অনুমোদিত</span>',
+  rejected: '<span class="badge badge-red">❌ বাতিল</span>',
+};
+const RESET_STATUS = {
+  pending:   '<span class="badge badge-amber">⏳ অপেক্ষায়</span>',
+  resolved:  '<span class="badge badge-green">✅ সমাধান</span>',
+  dismissed: '<span class="badge badge-gray">বাতিল</span>',
+};
+let subStatus = 'pending', resetStatus = 'pending';
+
+function wireTabs(id, onPick) {
+  document.querySelectorAll(`#${id} .btn`).forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll(`#${id} .btn`).forEach(x => x.classList.toggle('active', x === b));
+    onPick(b.dataset.s);
+  }));
+}
+wireTabs('sub-tabs', s => { subStatus = s; loadSubs(); });
+wireTabs('reset-tabs', s => { resetStatus = s; loadResets(); });
+
+async function loadSubs() {
+  const list = await apiFetch('GET', '/api/admin/subscription-requests' + (subStatus ? `?status=${subStatus}` : '')) || [];
+  document.getElementById('subs-body').innerHTML = list.length ? list.map(r => `
+    <tr>
+      <td class="text-sm text-muted">${fmtDate(r.created_at, true)}</td>
+      <td><div class="fw6">${esc(r.user.shop_name)}</div><div class="text-sm text-muted">${esc(r.user.owner_name)} · ${esc(r.user.phone)}</div></td>
+      <td>${monthsLabel(r.plan_months)}<div class="text-sm fw6 text-green">${taka(r.amount)}</div></td>
+      <td><div>${METHOD[r.method] || esc(r.method)} থেকে <strong>${esc(r.payer_phone)}</strong></div><div class="text-sm" style="font-family:monospace;">TrxID: ${esc(r.transaction_id)}</div></td>
+      <td>${SUB_STATUS[r.status] || esc(r.status)}${r.admin_note ? `<div class="text-sm text-muted">${esc(r.admin_note)}</div>` : ''}</td>
+      <td class="text-right" style="white-space:nowrap;">${r.status === 'pending' ? `
+        <button class="btn btn-primary btn-xs" onclick="review(${r.id}, true)">✅ অনুমোদন</button>
+        <button class="btn btn-danger btn-xs" onclick="review(${r.id}, false)">❌ বাতিল</button>` : (r.reviewed_at ? `<span class="text-sm text-muted">${fmtDate(r.reviewed_at)}</span>` : '')}
+      </td>
+    </tr>`).join('')
+    : '<tr><td colspan="6"><div class="empty-box"><div class="eic">📭</div><p>কোনো অনুরোধ নেই</p></div></td></tr>';
+}
+
+async function review(id, approve) {
+  let note = null;
+  if (approve) {
+    if (!confirm('bKash/Nagad-এ টাকা এসেছে কিনা মিলিয়ে দেখেছেন? অনুমোদন দিলে মেয়াদ সাথে সাথে বেড়ে যাবে।')) return;
+  } else {
+    note = prompt('বাতিলের কারণ লিখুন (দোকানদার দেখতে পাবেন):', 'টাকা পাওয়া যায়নি / Transaction ID মেলেনি');
+    if (note === null) return;
+  }
+  try {
+    await apiFetch('POST', `/api/admin/subscription-requests/${id}/${approve ? 'approve' : 'reject'}`, { note });
+    toast(approve ? 'অনুমোদন দেওয়া হয়েছে, মেয়াদ বেড়েছে' : 'অনুরোধ বাতিল করা হয়েছে');
+    loadSubs();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function loadResets() {
+  const list = await apiFetch('GET', '/api/admin/password-resets' + (resetStatus ? `?status=${resetStatus}` : '')) || [];
+  document.getElementById('resets-body').innerHTML = list.length ? list.map(r => `
+    <tr>
+      <td class="text-sm text-muted">${fmtDate(r.created_at, true)}</td>
+      <td><div class="fw6">${esc(r.user.shop_name)}</div><div class="text-sm text-muted">${esc(r.user.owner_name)}</div></td>
+      <td>${esc(r.user.phone)}</td>
+      <td>${RESET_STATUS[r.status] || esc(r.status)}</td>
+      <td class="text-right" style="white-space:nowrap;">${r.status === 'pending' ? `
+        <button class="btn btn-primary btn-xs" onclick="resolveReset(${r.id})">🔑 নতুন পাসওয়ার্ড</button>
+        <button class="btn btn-outline btn-xs" onclick="dismissReset(${r.id})">বাতিল</button>` : ''}
+      </td>
+    </tr>`).join('')
+    : '<tr><td colspan="5"><div class="empty-box"><div class="eic">📭</div><p>কোনো অনুরোধ নেই</p></div></td></tr>';
+}
+
+async function resolveReset(id) {
+  if (!confirm('আগে দোকানদারকে ফোন করে নিশ্চিত হয়ে নিন যে তিনিই অনুরোধ করেছেন। নতুন অস্থায়ী পাসওয়ার্ড বানাবেন?')) return;
+  try { showTempPassword(await apiFetch('POST', `/api/admin/password-resets/${id}/resolve`)); loadResets(); }
+  catch(e) { toast(e.message, 'error'); }
+}
+async function dismissReset(id) {
+  if (!confirm('এই অনুরোধ বাতিল করবেন? পাসওয়ার্ড বদলাবে না।')) return;
+  try { await apiFetch('POST', `/api/admin/password-resets/${id}/dismiss`); toast('অনুরোধ বাতিল করা হয়েছে'); loadResets(); }
+  catch(e) { toast(e.message, 'error'); }
+}
+
+adminReady.then(() => { loadSubs(); loadResets(); });
+</script>
+<div class="footer-credit">
+  Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
+  <a href="mailto:shojeb.ruetete18@gmail.com">shojeb.ruetete18@gmail.com</a>
+</div>
+</body>
+</html>

@@ -21,6 +21,8 @@
       <a class="nav-link" href="new-sale.html"  data-page="new-sale.html"><span class="ni">🛍️</span><span class="nb">নতুন বিক্রয়</span></a>
       <a class="nav-link" href="sales.html"     data-page="sales.html"><span class="ni">📋</span><span class="nb">বিক্রয় ইতিহাস</span></a>
       <a class="nav-link" href="reports.html"   data-page="reports.html"><span class="ni">📈</span><span class="nb">রিপোর্ট</span></a>
+      <a class="nav-link" href="subscription.html" data-page="subscription.html"><span class="ni">💳</span><span class="nb">সাবস্ক্রিপশন</span></a>
+      <a class="nav-link" href="settings.html" data-page="settings.html"><span class="ni">⚙️</span><span class="nb">সেটিংস</span></a>
     </nav>
     <div class="sb-footer">
       <div class="sb-user" id="sidebar-user"><div class="sb-avatar">?</div><div><div class="sb-uname">লোড হচ্ছে...</div></div></div>
@@ -101,7 +103,7 @@ async function load() {
   products = await apiFetch('GET', '/api/products') || [];
   const sel = document.getElementById('prod-sel');
   sel.innerHTML = '<option value="">— পণ্য বেছে নিন —</option>' +
-    products.map(p => `<option value="${p.id}" data-sell="${p.selling_price}" data-name="${p.name}" data-stock="${p.stock}" data-unit="${p.unit || 'টি'}">${p.name} — ${taka(p.selling_price)}
+    products.map(p => `<option value="${p.id}" data-sell="${p.selling_price}" data-name="${esc(p.name)}" data-stock="${p.stock}" data-unit="${esc(p.unit || 'টি')}">${esc(p.name)} — ${taka(p.selling_price)}
 </option>`).join('');
 }
 
@@ -151,8 +153,8 @@ function renderCart() {
 
   wrap.innerHTML = cart.map((item, idx) => `
     <div class="cart-row">
-      <span class="cr-name">${item.name}</span>
-      <span class="cr-qty">${item.qty} ${item.unit}</span>
+      <span class="cr-name">${esc(item.name)}</span>
+      <span class="cr-qty">${item.qty} ${esc(item.unit)}</span>
       <span class="cr-price">${taka(item.sell * item.qty)}</span>
       <button class="btn-icon" onclick="removeItem(${idx})" style="color:var(--red-500);">✕</button>
     </div>`).join('');
