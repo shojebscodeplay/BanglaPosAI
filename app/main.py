@@ -66,31 +66,31 @@ async def sitemap():
     content = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://banglaposai.onrender.com/frontend/register.html</loc>
+    <loc>https://banglaposai-1.onrender.com/frontend/register.html</loc>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://banglaposai.onrender.com/frontend/login.html</loc>
+    <loc>https://banglaposai-1.onrender.com/frontend/login.html</loc>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://banglaposai.onrender.com/frontend/dashboard.html</loc>
+    <loc>https://banglaposai-1.onrender.com/frontend/dashboard.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://banglaposai.onrender.com/frontend/new-sale.html</loc>
+    <loc>https://banglaposai-1.onrender.com/frontend/new-sale.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://banglaposai.onrender.com/frontend/products.html</loc>
+    <loc>https://banglaposai-1.onrender.com/frontend/products.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://banglaposai.onrender.com/frontend/reports.html</loc>
+    <loc>https://banglaposai-1.onrender.com/frontend/reports.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://banglaposai.onrender.com/frontend/sales.html</loc>
+    <loc>https://banglaposai-1.onrender.com/frontend/sales.html</loc>
     <priority>0.8</priority>
   </url>
 </urlset>"""
@@ -99,4 +99,4 @@ async def sitemap():
 async def robots():
     return """User-agent: *
 Allow: /
-Sitemap: https://banglaposai.onrender.com/sitemap.xml"""
+Sitemap: https://banglaposai-1.onrender.com/sitemap.xml"""
