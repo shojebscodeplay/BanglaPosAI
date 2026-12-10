@@ -18,10 +18,11 @@ def _check_range(start_date: date, end_date: date):
 
 @router.get("/daily", response_model=DailyReportResponse)
 async def daily_report(
+    ai: bool = True,   # ?ai=false for just the numbers (dashboard): faster, saves AI quota
     db: AsyncSession = Depends(get_db),
     current_user = Depends(get_active_user)
 ):
-    return await get_daily_report_service(db, current_user.id)
+    return await get_daily_report_service(db, current_user.id, with_ai=ai)
 
 @router.get("/daily/pdf")
 async def daily_report_pdf(

@@ -40,3 +40,19 @@ def test_same_product_twice_in_one_sale_respects_stock(client, shop):
     ok = {"items": [{"product_id": p["id"], "quantity": 6}, {"product_id": p["id"], "quantity": 4}]}
     assert client.post("/api/sales/", headers=h, json=ok).status_code == 200
     assert client.get(f"/api/products/{p['id']}", headers=h).json()["stock"] == 0
+
+
+def test_daily_report_without_ai_skips_the_ai_call(client, shop):
+    from unittest.mock import patch
+    _, h = shop
+    p = client.post("/api/products/", headers=h, json={"name": "ডাল", "buying_price": 100, "selling_price": 120, "stock": 5}).json()
+    client.post("/api/sales/", headers=h, json={"items": [{"product_id": p["id"], "quantity": 1}]})
+    with patch("app.services.report.generate_report_insight", side_effect=AssertionError("AI called")):
+        r = client.get("/api/reports/daily?ai=false", headers=h)
+    assert r.status_code == 200 and r.json()["total_sales"] == 1 and r.json()["ai_insight"] == ""
+
+
+def test_frontend_files_are_revalidated(client):
+    r = client.get("/frontend/app.js")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+    assert "cache-control" not in client.get("/health").headers

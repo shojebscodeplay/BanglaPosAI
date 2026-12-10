@@ -38,6 +38,16 @@ app.include_router(admin_router)
 app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
 
 
+@app.middleware("http")
+async def revalidate_frontend(request, call_next):
+    response = await call_next(request)
+    # Without this, browsers guess a cache time and keep serving an old app.js
+    # after a deploy. "no-cache" = always check; unchanged files return a quick 304.
+    if request.url.path.startswith("/frontend/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.api_route("/", methods=["GET", "HEAD"])
 async def root():
     return {"app": "BanglaPosAI", "status": "চালু আছে ✅"}
