@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316a34a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='white'>$</text></svg>">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>সেটিংস — BanglaPosAI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">🛒</div>
+      <div class="sb-logo-text">
+        <div class="t1">BanglaPosAI</div>
+        <div class="t2">স্মার্ট দোকান ব্যবস্থাপনা</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-section-label">মেনু</div>
+      <a class="nav-link" href="dashboard.html" data-page="dashboard.html"><span class="ni">📊</span><span class="nb">ড্যাশবোর্ড</span></a>
+      <a class="nav-link" href="products.html"  data-page="products.html"><span class="ni">📦</span><span class="nb">পণ্য তালিকা</span></a>
+      <a class="nav-link" href="new-sale.html"  data-page="new-sale.html"><span class="ni">🛍️</span><span class="nb">নতুন বিক্রয়</span></a>
+      <a class="nav-link" href="sales.html"     data-page="sales.html"><span class="ni">📋</span><span class="nb">বিক্রয় ইতিহাস</span></a>
+      <a class="nav-link" href="reports.html"   data-page="reports.html"><span class="ni">📈</span><span class="nb">রিপোর্ট</span></a>
+      <a class="nav-link" href="subscription.html" data-page="subscription.html"><span class="ni">💳</span><span class="nb">সাবস্ক্রিপশন</span></a>
+      <a class="nav-link" href="settings.html" data-page="settings.html"><span class="ni">⚙️</span><span class="nb">সেটিংস</span></a>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user" id="sidebar-user">
+        <div class="sb-avatar">?</div>
+        <div><div class="sb-uname">লোড হচ্ছে...</div></div>
+      </div>
+      <button class="nav-link" onclick="logout()" style="color:rgba(255,100,100,.7);">
+        <span class="ni">🚪</span><span class="nb">লগআউট</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-area">
+    <div class="topbar">
+      <button id="menu-btn" class="btn-icon">☰</button>
+      <span class="topbar-title">সেটিংস</span>
+      <div class="topbar-actions"></div>
+    </div>
+
+    <div class="page-body">
+
+      <div class="g2" style="align-items:start;">
+        <div class="card">
+          <div class="card-head"><span class="card-title">🏪 অ্যাকাউন্টের তথ্য</span></div>
+          <div class="card-body">
+            <div class="info-row"><span class="k">দোকানের নাম</span><span class="v" id="i-shop">—</span></div>
+            <div class="info-row"><span class="k">মালিকের নাম</span><span class="v" id="i-owner">—</span></div>
+            <div class="info-row"><span class="k">ফোন নম্বর</span><span class="v" id="i-phone">—</span></div>
+            <div class="info-row"><span class="k">মেয়াদ শেষ</span><span class="v" id="i-expiry">—</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">🔒 পাসওয়ার্ড পরিবর্তন</span></div>
+          <div class="card-body">
+            <div class="form-row">
+              <label class="form-lbl">বর্তমান পাসওয়ার্ড</label>
+              <input class="form-inp" type="password" id="old" autocomplete="current-password" placeholder="Admin অস্থায়ী পাসওয়ার্ড দিলে সেটা লিখুন">
+            </div>
+            <div class="form-row">
+              <label class="form-lbl">নতুন পাসওয়ার্ড</label>
+              <input class="form-inp" type="password" id="new1" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর">
+            </div>
+            <div class="form-row">
+              <label class="form-lbl">নতুন পাসওয়ার্ড আবার লিখুন</label>
+              <input class="form-inp" type="password" id="new2" autocomplete="new-password">
+            </div>
+            <button class="btn btn-primary" id="pw-btn" onclick="changePassword()" style="width:100%;">পাসওয়ার্ড বদলান</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+requireAuth();
+setActiveNav('settings.html');
+
+loadSidebarUser().then(u => {
+  if (!u) return;
+  document.getElementById('i-shop').textContent = u.shop_name;
+  document.getElementById('i-owner').textContent = u.owner_name;
+  document.getElementById('i-phone').textContent = u.phone;
+  document.getElementById('i-expiry').textContent = fmtDate(u.expires_at);
+});
+
+async function changePassword() {
+  const old_password = document.getElementById('old').value;
+  const n1 = document.getElementById('new1').value;
+  const n2 = document.getElementById('new2').value;
+  if (n1.length < 6) return toast('নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে', 'error');
+  if (n1 !== n2) return toast('নতুন পাসওয়ার্ড দুইবার একই হয়নি', 'error');
+
+  const btn = document.getElementById('pw-btn');
+  btn.disabled = true;
+  try {
+    const d = await apiFetch('POST', '/api/auth/change-password', { old_password, new_password: n1 });
+    toast(d.message);
+    ['old', 'new1', 'new2'].forEach(id => document.getElementById(id).value = '');
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+  btn.disabled = false;
+}
+</script>
+<div class="footer-credit">
+  Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
+  <a href="mailto:shojeb.ruetete18@gmail.com">shojeb.ruetete18@gmail.com</a>
+</div>
+</body>
+</html>

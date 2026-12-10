@@ -4,7 +4,7 @@ from app.core.config import settings
 
 engine = create_async_engine(
     settings.async_database_url,
-    echo=True,
+    echo=settings.SQL_ECHO,
     connect_args={"statement_cache_size": 0}
 )
 AsyncSessionLocal = sessionmaker(

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316a34a'/><text y='72' x='50' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='white'>$</text></svg>">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>দোকানসমূহ — BanglaPosAI</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">🛒</div>
+      <div class="sb-logo-text">
+        <div class="t1">BanglaPosAI</div>
+        <div class="t2">অ্যাডমিন প্যানেল</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-section-label">অ্যাডমিন</div>
+      <a class="nav-link" href="index.html"    data-page="index.html"><span class="ni">🛡️</span><span class="nb">সারাংশ</span></a>
+      <a class="nav-link" href="shops.html"    data-page="shops.html"><span class="ni">🏪</span><span class="nb">দোকানসমূহ</span></a>
+      <a class="nav-link" href="requests.html" data-page="requests.html"><span class="ni">📥</span><span class="nb">অনুরোধসমূহ</span></a>
+      <div class="sb-section-label">দোকান</div>
+      <a class="nav-link" href="../dashboard.html"><span class="ni">↩️</span><span class="nb">নিজের দোকানে যান</span></a>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user" id="sidebar-user">
+        <div class="sb-avatar">?</div>
+        <div><div class="sb-uname">লোড হচ্ছে...</div></div>
+      </div>
+      <button class="nav-link" onclick="logout()" style="color:rgba(255,100,100,.7);">
+        <span class="ni">🚪</span><span class="nb">লগআউট</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-area">
+    <div class="topbar">
+      <button id="menu-btn" class="btn-icon">☰</button>
+      <span class="topbar-title">দোকানসমূহ</span>
+      <div class="topbar-actions"></div>
+    </div>
+
+    <div class="page-body">
+
+      <div class="card">
+        <div class="card-head">
+          <input class="form-inp" id="q" placeholder="🔍 দোকান, মালিক বা ফোন নম্বর দিয়ে খুঁজুন" style="max-width:360px;">
+          <span class="text-sm text-muted" id="count"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>দোকান</th><th>ফোন</th><th>মেয়াদ শেষ</th><th>অবস্থা</th><th class="text-right">কাজ</th></tr></thead>
+            <tbody id="shops-body"><tr><td colspan="5" class="text-center text-muted" style="padding:20px;">লোড হচ্ছে...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="ext-modal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <span class="modal-title">📅 মেয়াদ বাড়ান</span>
+      <button class="btn-icon" onclick="closeModal('ext-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:12px;"><strong id="ext-shop"></strong><div class="text-sm text-muted">বর্তমান মেয়াদ: <span id="ext-current"></span></div></div>
+      <div class="tabs">
+        <button class="btn btn-outline btn-sm" onclick="setDays(30)">৩০ দিন</button>
+        <button class="btn btn-outline btn-sm" onclick="setDays(180)">১৮০ দিন</button>
+        <button class="btn btn-outline btn-sm" onclick="setDays(365)">৩৬৫ দিন</button>
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">কত দিন যোগ হবে</label>
+        <input class="form-inp" type="number" id="ext-days" min="1" max="3650" value="30">
+      </div>
+      <div class="text-sm text-muted">মেয়াদ বর্তমান শেষ তারিখ থেকে বাড়বে (শেষ হয়ে গেলে আজ থেকে)।</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('ext-modal')">বাতিল</button>
+      <button class="btn btn-primary" onclick="doExtend()">মেয়াদ বাড়ান</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="tp-modal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <span class="modal-title">🔑 অস্থায়ী পাসওয়ার্ড</span>
+      <button class="btn-icon" onclick="closeModal('tp-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>ফোন: <strong id="tp-phone"></strong></div>
+      <div class="temp-pass" id="tp-pass"></div>
+      <div class="notice notice-amber" id="tp-msg" style="margin:0;"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-primary" onclick="closeModal('tp-modal')">ঠিক আছে</button>
+    </div>
+  </div>
+</div>
+<script src="../app.js"></script>
+<script>
+requireAuth();
+// Only admins may stay here; the API enforces this too.
+const adminReady = loadSidebarUser().then(u => {
+  if (u && !u.is_admin) location.href = PAGES + 'dashboard.html';
+  return u;
+});
+const monthsLabel = m => m === 12 ? '১ বছর' : `${m.toLocaleString('bn-BD')} মাস`;
+const METHOD = { bkash: 'bKash', nagad: 'Nagad' };
+function subBadge(s) {
+  if (!s.is_active) return '<span class="badge badge-gray">⛔ বন্ধ</span>';
+  if (!s.subscription_active) return '<span class="badge badge-red">মেয়াদ শেষ</span>';
+  const d = daysLeft(s.expires_at);
+  return d <= 7 ? `<span class="badge badge-amber">${d.toLocaleString('bn-BD')} দিন বাকি</span>`
+               : `<span class="badge badge-green">${d.toLocaleString('bn-BD')} দিন বাকি</span>`;
+}
+function showTempPassword(r) {
+  document.getElementById('tp-phone').textContent = r.phone;
+  document.getElementById('tp-pass').textContent = r.temp_password;
+  document.getElementById('tp-msg').textContent = r.message;
+  openModal('tp-modal');
+}
+setActiveNav('shops.html');
+
+let shops = [], extId = null, timer = null;
+
+async function load() {
+  const q = document.getElementById('q').value.trim();
+  shops = await apiFetch('GET', '/api/admin/shops' + (q ? '?q=' + encodeURIComponent(q) : '')) || [];
+  document.getElementById('count').textContent = `${shops.length.toLocaleString('bn-BD')} টি দোকান`;
+  document.getElementById('shops-body').innerHTML = shops.length ? shops.map(s => `
+    <tr>
+      <td><div class="fw6">${esc(s.shop_name)} ${s.is_admin ? '<span class="badge badge-blue">admin</span>' : ''}</div><div class="text-sm text-muted">${esc(s.owner_name)}</div></td>
+      <td>${esc(s.phone)}</td>
+      <td class="text-sm">${fmtDate(s.expires_at)}</td>
+      <td>${subBadge(s)}</td>
+      <td class="text-right" style="white-space:nowrap;">
+        <button class="btn btn-primary btn-xs" onclick="openExtend(${s.id})">📅 মেয়াদ</button>
+        <button class="btn btn-outline btn-xs" onclick="resetPassword(${s.id})">🔑 পাসওয়ার্ড</button>
+        ${s.is_admin ? '' : (s.is_active
+          ? `<button class="btn btn-danger btn-xs" onclick="setActive(${s.id}, false)">⛔ বন্ধ</button>`
+          : `<button class="btn btn-outline btn-xs" onclick="setActive(${s.id}, true)">✅ চালু</button>`)}
+      </td>
+    </tr>`).join('')
+    : '<tr><td colspan="5"><div class="empty-box"><div class="eic">🏪</div><p>কোনো দোকান পাওয়া যায়নি</p></div></td></tr>';
+}
+
+document.getElementById('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 300); });
+
+function setDays(d) { document.getElementById('ext-days').value = d; }
+function openExtend(id) {
+  const s = shops.find(s => s.id === id);
+  extId = id;
+  document.getElementById('ext-shop').textContent = `${s.shop_name} (${s.phone})`;
+  document.getElementById('ext-current').textContent = fmtDate(s.expires_at);
+  setDays(30);
+  openModal('ext-modal');
+}
+async function doExtend() {
+  const days = parseInt(document.getElementById('ext-days').value, 10);
+  if (!(days >= 1 && days <= 3650)) return toast('১ থেকে ৩৬৫০ দিনের মধ্যে দিন', 'error');
+  try {
+    const s = await apiFetch('POST', `/api/admin/shops/${extId}/extend`, { days });
+    closeModal('ext-modal');
+    toast(`মেয়াদ বেড়েছে: ${fmtDate(s.expires_at)} পর্যন্ত`);
+    load();
+  } catch(e) { toast(e.message, 'error'); }
+}
+async function resetPassword(id) {
+  const s = shops.find(s => s.id === id);
+  if (!confirm(`${s.shop_name} (${s.phone})-এর জন্য নতুন অস্থায়ী পাসওয়ার্ড বানাবেন? পুরনো পাসওয়ার্ড আর কাজ করবে না।`)) return;
+  try { showTempPassword(await apiFetch('POST', `/api/admin/shops/${id}/reset-password`)); }
+  catch(e) { toast(e.message, 'error'); }
+}
+async function setActive(id, is_active) {
+  const s = shops.find(s => s.id === id);
+  if (!is_active && !confirm(`${s.shop_name}-এর account বন্ধ করবেন? তারা আর login করতে পারবে না।`)) return;
+  try {
+    await apiFetch('PATCH', `/api/admin/shops/${id}`, { is_active });
+    toast(is_active ? 'Account চালু করা হয়েছে' : 'Account বন্ধ করা হয়েছে');
+    load();
+  } catch(e) { toast(e.message, 'error'); }
+}
+adminReady.then(load);
+</script>
+<div class="footer-credit">
+  Created by <strong>MD. Shojeb Hossain Shojol</strong> &nbsp;|&nbsp;
+  <a href="mailto:shojeb.ruetete18@gmail.com">shojeb.ruetete18@gmail.com</a>
+</div>
+</body>
+</html>

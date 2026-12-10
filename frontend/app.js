@@ -1,8 +1,12 @@
-const API = 'https://banglaposai.onrender.com';
+// Same origin as the page: the backend serves the frontend at /frontend,
+// so this works on localhost and on Render without changes.
+const API = '';
 
 const getToken = () => localStorage.getItem('bpos_token');
 const setToken = t => localStorage.setItem('bpos_token', t);
 const removeToken = () => localStorage.removeItem('bpos_token');
+
+const PAGES = '/frontend/';
 
 async function apiFetch(method, path, body = null) {
   const headers = { 'Content-Type': 'application/json' };
@@ -21,21 +25,54 @@ async function apiFetch(method, path, body = null) {
   } catch {
     data = {};
   }
+  const msg = typeof data.detail === 'string' ? data.detail
+            : Array.isArray(data.detail) ? data.detail.map(d => d.msg.replace(/^Value error, /, '')).join(', ')
+            : null;
 
   if (res.status === 401) {
-    throw new Error(data.detail || 'ফোন বা পাসওয়ার্ড ভুল');
+    // Logged-in session expired or invalid: back to login
+    if (token && !path.startsWith('/api/auth/login')) {
+      removeToken();
+      location.href = PAGES + 'login.html';
+      return null;
+    }
+    throw new Error(msg || 'ফোন বা পাসওয়ার্ড ভুল');
   }
 
   if (res.status === 403) {
-    toast('আপনার সাবস্ক্রিপশন শেষ হয়েছে।', 'error');
-    return null;
+    const code = res.headers.get('X-Error-Code');
+    if (code === 'subscription_expired') {
+      if (!location.pathname.endsWith('/subscription.html')) location.href = PAGES + 'subscription.html';
+      return null;
+    }
+    if (code === 'account_disabled') removeToken();
+    throw new Error(msg || 'অনুমতি নেই।');
   }
 
   if (!res.ok) {
-    throw new Error(data.detail || 'কিছু একটা সমস্যা হয়েছে।');
+    throw new Error(msg || 'কিছু একটা সমস্যা হয়েছে।');
   }
 
   return data;
+}
+
+// Escape text before putting it into innerHTML
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// API dates are UTC without a timezone suffix
+function parseUtc(s) { return s ? new Date(/[zZ]|[+-]\d\d:\d\d$/.test(s) ? s : s + 'Z') : null; }
+function fmtDate(s, withTime = false) {
+  const d = parseUtc(s);
+  if (!d) return '—';
+  const opt = { day: 'numeric', month: 'short', year: 'numeric' };
+  if (withTime) Object.assign(opt, { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('bn-BD', opt);
+}
+function daysLeft(s) {
+  const d = parseUtc(s);
+  return d ? Math.ceil((d - new Date()) / 86400000) : null;
 }
 
 function toast(msg, type = 'success') {
@@ -48,7 +85,7 @@ function toast(msg, type = 'success') {
   }
   const el = document.createElement('div');
   el.className = `bpos-toast bpos-toast-${type}`;
-  el.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span><span>${msg}</span>`;
+  el.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span><span>${esc(msg)}</span>`;
   wrap.appendChild(el);
   setTimeout(() => el.remove(), 3500);
 }
@@ -56,8 +93,8 @@ function toast(msg, type = 'success') {
 function openModal(id) { document.getElementById(id)?.classList.add('show'); }
 function closeModal(id) { document.getElementById(id)?.classList.remove('show'); }
 
-function logout() { removeToken(); window.location.href = 'login.html'; }
-function requireAuth() { if (!getToken()) window.location.href = 'login.html'; }
+function logout() { removeToken(); window.location.href = PAGES + 'login.html'; }
+function requireAuth() { if (!getToken()) window.location.href = PAGES + 'login.html'; }
 
 function taka(n) { return '৳' + parseFloat(n || 0).toLocaleString('bn-BD'); }
 
@@ -75,15 +112,36 @@ function setActiveNav(page) {
 async function loadSidebarUser() {
   try {
     const u = await apiFetch('GET', '/api/auth/me');
-    if (!u) return;
+    if (!u) return null;
     const el = document.getElementById('sidebar-user');
     if (el) el.innerHTML = `
-      <div class="sb-avatar">${u.owner_name?.charAt(0) || '?'}</div>
+      <div class="sb-avatar">${esc(u.owner_name?.charAt(0) || '?')}</div>
       <div>
-        <div class="sb-uname">${u.owner_name}</div>
-        <div class="sb-shop">${u.shop_name}</div>
+        <div class="sb-uname">${esc(u.owner_name)}</div>
+        <div class="sb-shop">${esc(u.shop_name)}</div>
       </div>`;
-  } catch(e) {}
+    if (u.is_demo) showDemoBanner();
+    // Admins get a link to the admin panel in the shop sidebar
+    const nav = document.querySelector('.sb-nav');
+    if (u.is_admin && nav && !location.pathname.includes('/admin/') && !nav.querySelector('[data-admin-link]')) {
+      nav.insertAdjacentHTML('beforeend',
+        `<a class="nav-link" href="${PAGES}admin/index.html" data-admin-link><span class="ni">🛡️</span><span class="nb">অ্যাডমিন প্যানেল</span></a>`);
+    }
+    return u;
+  } catch(e) { return null; }
+}
+
+function showDemoBanner() {
+  const main = document.querySelector('.main-area');
+  if (!main || document.getElementById('demo-banner')) return;
+  // Payments make no sense in a demo shop
+  document.querySelector('.nav-link[data-page="subscription.html"]')?.remove();
+  main.insertAdjacentHTML('afterbegin', `
+    <div id="demo-banner" class="demo-banner">
+      <span>🎯 <strong>ডেমো মোড · Demo mode</strong> — নমুনা ডেটা, যা খুশি চেষ্টা করুন। ২৪ ঘণ্টা পর মুছে যাবে।
+        <span class="demo-en">Sample data — feel free to try anything. Resets after 24 hours.</span></span>
+      <a href="#" onclick="logout();location.href=PAGES+'register.html';return false;">নিজের দোকান খুলুন · Create your shop →</a>
+    </div>`);
 }
 
 // app.js-এর শেষে যোগ করো

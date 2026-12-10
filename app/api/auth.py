@@ -2,46 +2,56 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.repositories.user import UserRepository
-from app.services.auth import AuthService
-from app.schemas.user import RegisterRequest, LoginRequest, TokenResponse, UserResponse
-from app.dependencies import get_current_user
-from datetime import datetime
+from app.repositories.password_reset import PasswordResetRepository
+from app.services.auth import AuthService, user_profile
+from app.schemas.user import (
+    RegisterRequest, LoginRequest, TokenResponse, UserResponse,
+    ForgotPasswordRequest, ChangePasswordRequest,
+)
+from app.dependencies import get_current_user, get_real_user
+from app.services.demo import create_demo_shop
+
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
+
+def get_service(db: AsyncSession = Depends(get_db)) -> AuthService:
+    return AuthService(UserRepository(db))
+
+
 @router.post("/register", response_model=UserResponse)
-async def register(
-    data: RegisterRequest,
-    db: AsyncSession = Depends(get_db)
-):
-    repo = UserRepository(db)
-    service = AuthService(repo)
+async def register(data: RegisterRequest, service: AuthService = Depends(get_service)):
     return await service.register(data)
 
+
 @router.post("/login", response_model=TokenResponse)
-async def login(
-    data: LoginRequest,
-    db: AsyncSession = Depends(get_db)
-):
-    repo = UserRepository(db)
-    service = AuthService(repo)
+async def login(data: LoginRequest, service: AuthService = Depends(get_service)):
     return await service.login(data)
 
-@router.get("/me", response_model=UserResponse)
-async def me(current_user = Depends(get_current_user)):
-    return current_user
 
-@router.post("/activate/{phone}")
-async def activate_subscription(
-    phone: str,
-    db: AsyncSession = Depends(get_db)
+@router.get("/me", response_model=UserResponse)
+async def me(current_user=Depends(get_current_user)):
+    return user_profile(current_user)
+
+
+@router.post("/forgot-password")
+async def forgot_password(
+    data: ForgotPasswordRequest,
+    service: AuthService = Depends(get_service),
+    db: AsyncSession = Depends(get_db),
 ):
-    repo = UserRepository(db)
-    user = await repo.get_by_phone(phone)
-    if not user:
-        from app.core.exceptions import NotFound
-        raise NotFound("User")
-    
-    from datetime import timedelta
-    user.sub_ends = datetime.utcnow() + timedelta(days=30)
-    await db.commit()
-    return {"message": f"{user.owner_name} এর subscription 30 দিন activate হয়েছে।"}
+    return await service.forgot_password(data.phone, PasswordResetRepository(db))
+
+
+@router.post("/change-password")
+async def change_password(
+    data: ChangePasswordRequest,
+    service: AuthService = Depends(get_service),
+    current_user=Depends(get_real_user),
+):
+    return await service.change_password(current_user, data)
+
+
+@router.post("/demo", response_model=TokenResponse)
+async def demo_login(db: AsyncSession = Depends(get_db)):
+    """Fresh demo shop with sample data, for visitors who want to try the app."""
+    return await create_demo_shop(db)
