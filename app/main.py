@@ -9,8 +9,10 @@ from app.api.subscription import router as subscription_router
 from app.api.admin import router as admin_router
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response, PlainTextResponse
+from fastapi.responses import FileResponse, Response, PlainTextResponse, HTMLResponse
+from app.core.config import settings
 import os
+from pathlib import Path
 
 app = FastAPI(
     title="BanglaPosAI",
@@ -48,9 +50,14 @@ async def revalidate_frontend(request, call_next):
     return response
 
 
-@app.api_route("/", methods=["GET", "HEAD"])
+# Home page: Google reads the site's name from here (results show "BanglaPosAI",
+# not "Render"), and visitors get links instead of JSON. HEAD is for uptime pingers.
+_HOME = Path(__file__).with_name("home.html").read_text(encoding="utf-8").replace("{SITE_URL}", settings.SITE_URL)
+
+
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def root():
-    return {"app": "BanglaPosAI", "status": "চালু আছে ✅"}
+    return _HOME
   
 @app.get("/google58e0922136d94583.html")
 async def google_verify():
@@ -61,42 +68,28 @@ async def health():
     return {"status": "healthy"}
 
 
+# Only public pages. The rest need a login, carry <meta name="robots" content="noindex">
+# and stay out of Google.
+PUBLIC_PAGES = [("/", "1.0"), ("/frontend/register.html", "0.9"), ("/frontend/login.html", "0.9")]
+
+
 @app.get("/sitemap.xml")
 async def sitemap():
-    content = """<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    urls = "".join(f"""
   <url>
-    <loc>https://banglaposai-1.onrender.com/frontend/register.html</loc>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://banglaposai-1.onrender.com/frontend/login.html</loc>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://banglaposai-1.onrender.com/frontend/dashboard.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://banglaposai-1.onrender.com/frontend/new-sale.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://banglaposai-1.onrender.com/frontend/products.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://banglaposai-1.onrender.com/frontend/reports.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://banglaposai-1.onrender.com/frontend/sales.html</loc>
-    <priority>0.8</priority>
-  </url>
+    <loc>{settings.SITE_URL}{path}</loc>
+    <priority>{priority}</priority>
+  </url>""" for path, priority in PUBLIC_PAGES)
+    content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}
 </urlset>"""
     return Response(content=content, media_type="application/xml")
+
+
 @app.get("/robots.txt", response_class=PlainTextResponse)
 async def robots():
-    return """User-agent: *
+    # /api/ is JSON for the app itself (mostly 401 without a login), nothing to index.
+    return f"""User-agent: *
 Allow: /
-Sitemap: https://banglaposai-1.onrender.com/sitemap.xml"""
+Disallow: /api/
+Sitemap: {settings.SITE_URL}/sitemap.xml"""

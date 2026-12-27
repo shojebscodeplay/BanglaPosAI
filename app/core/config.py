@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     # Shop timezone, used to decide which day a sale belongs to in reports.
     SHOP_TIMEZONE: str = "Asia/Dhaka"
 
+    # Public address of the site, used in the sitemap and robots.txt (no trailing slash).
+    SITE_URL: str = "https://banglaposai-1.onrender.com"
+
     @property
     def admin_phones(self) -> set[str]:
         return {p.strip() for p in self.ADMIN_PHONES.split(",") if p.strip()}
