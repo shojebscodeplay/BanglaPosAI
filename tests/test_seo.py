@@ -18,8 +18,11 @@ def test_home_page_names_the_site(client):
 
 
 def test_sitemap_lists_only_public_pages(client):
-    locs = re.findall(r"<loc>(.*?)</loc>", client.get("/sitemap.xml").text)
+    text = client.get("/sitemap.xml").text
+    locs = re.findall(r"<loc>(.*?)</loc>", text)
     assert locs == [f"{settings.SITE_URL}{p}" for p in ("/", "/frontend/register.html", "/frontend/login.html")]
+    # every page carries a W3C date, so Google knows when it last changed
+    assert len(re.findall(r"<lastmod>\d{4}-\d{2}-\d{2}</lastmod>", text)) == len(locs)
 
 
 def test_robots_keeps_crawlers_off_the_api(client):

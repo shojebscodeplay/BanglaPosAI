@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response, PlainTextResponse, HTMLResponse
 from app.core.config import settings
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 app = FastAPI(
@@ -70,7 +71,15 @@ async def health():
 
 # Only public pages. The rest need a login, carry <meta name="robots" content="noindex">
 # and stay out of Google.
-PUBLIC_PAGES = [("/", "1.0"), ("/frontend/register.html", "0.9"), ("/frontend/login.html", "0.9")]
+_ROOT = Path(__file__).resolve().parent.parent
+# URL -> the file it is served from. Google ignores <priority> but uses <lastmod>
+# to decide what to recrawl first, so we send the file's last change date
+# (on Render that is the date of the deploy that last brought new files).
+PUBLIC_PAGES = [
+    ("/", _ROOT / "app" / "home.html"),
+    ("/frontend/register.html", _ROOT / "frontend" / "register.html"),
+    ("/frontend/login.html", _ROOT / "frontend" / "login.html"),
+]
 
 
 @app.get("/sitemap.xml")
@@ -78,8 +87,8 @@ async def sitemap():
     urls = "".join(f"""
   <url>
     <loc>{settings.SITE_URL}{path}</loc>
-    <priority>{priority}</priority>
-  </url>""" for path, priority in PUBLIC_PAGES)
+    <lastmod>{datetime.fromtimestamp(file.stat().st_mtime, timezone.utc).date().isoformat()}</lastmod>
+  </url>""" for path, file in PUBLIC_PAGES)
     content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}
 </urlset>"""
